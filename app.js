@@ -1,0 +1,660 @@
+
+const STORAGE_KEY = 'cine_fiches_v1';
+const PREFS_KEY = 'cine_fiches_prefs_v1';
+
+let films = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+let currentFilteredFilms = [];
+let isSpeaking = false;
+
+let prefs = JSON.parse(localStorage.getItem(PREFS_KEY)) || {
+  color: 'rose',
+  mode: 'light',
+  highContrast: false,
+  userName: ''
+};
+
+const htmlEl = document.documentElement;
+const appTitleEl = document.getElementById('appTitle');
+const swatches = document.querySelectorAll('.swatch');
+const toggleModeBtn = document.getElementById('toggleModeBtn');
+const toggleVisionBtn = document.getElementById('toggleVisionBtn');
+const ttsAllBtn = document.getElementById('ttsAllBtn');
+
+function updateTitle() {
+  const name = (prefs.userName || '').trim();
+  const titleText = name ? `La CinémaTEK de ${name}` : 'La CinémaTEK';
+  appTitleEl.textContent = `🎞️ ${titleText}`;
+  document.title = titleText;
+}
+
+function applyPreferences() {
+  htmlEl.setAttribute('data-color', prefs.color);
+  htmlEl.setAttribute('data-mode', prefs.mode);
+  htmlEl.classList.toggle('high-contrast', prefs.highContrast);
+
+  swatches.forEach(btn => btn.classList.toggle('active', btn.dataset.color === prefs.color));
+  toggleModeBtn.textContent = prefs.mode === 'dark' ? '☀️ Clair' : '🌙 Sombre';
+  toggleModeBtn.setAttribute('aria-pressed', String(prefs.mode === 'dark'));
+  toggleVisionBtn.setAttribute('aria-pressed', String(prefs.highContrast));
+
+  updateTitle();
+  localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+}
+
+swatches.forEach(btn => btn.addEventListener('click', () => {
+  prefs.color = btn.dataset.color;
+  applyPreferences();
+}));
+
+toggleModeBtn.addEventListener('click', () => {
+  prefs.mode = prefs.mode === 'dark' ? 'light' : 'dark';
+  applyPreferences();
+});
+
+toggleVisionBtn.addEventListener('click', () => {
+  prefs.highContrast = !prefs.highContrast;
+  applyPreferences();
+});
+
+// Synthèse vocale
+function buildFilmSpeechText(f) {
+  return [
+    `Film : ${f.title}.`,
+    f.director ? `Réalisé par ${f.director}.` : '',
+    f.year ? `Sorti en ${f.year}.` : '',
+    `Genre : ${f.genre}. Note : ${f.rating} sur 5.`,
+    f.notes ? `Commentaire : ${f.notes}` : 'Aucun commentaire.'
+  ].filter(Boolean).join(' ');
+}
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  isSpeaking = false;
+  ttsAllBtn.setAttribute('aria-pressed', 'false');
+  ttsAllBtn.textContent = '🔊 Lire tout';
+  document.querySelectorAll('.card.speaking').forEach(c => c.classList.remove('speaking'));
+}
+
+function speakText(text, cardId = null) {
+  if (!('speechSynthesis' in window)) return alert('Lecture vocale non supportée.');
+  stopSpeech();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'fr-FR';
+  isSpeaking = true;
+  ttsAllBtn.setAttribute('aria-pressed', 'true');
+  ttsAllBtn.textContent = '⏹️ Stop';
+
+  if (cardId) document.querySelector(`[data-card-id="${cardId}"]`)?.classList.add('speaking');
+  utterance.onend = stopSpeech;
+  utterance.onerror = stopSpeech;
+  window.speechSynthesis.speak(utterance);
+}
+
+ttsAllBtn.addEventListener('click', () => {
+  if (isSpeaking) return stopSpeech();
+  if (!currentFilteredFilms.length) return speakText('Aucune fiche film à lire.');
+  const fullText = currentFilteredFilms.map((f, i) => `Fiche ${i + 1}. ${buildFilmSpeechText(f)}`).join(' ');
+  speakText(fullText);
+});
+
+// =========================================================
+// MENU DÉROULANT & MODALE PROFIL MULTI-RUBRIQUES
+// =========================================================
+const profileMenuBtn = document.getElementById('profileMenuBtn');
+const profileMenu = document.getElementById('profileMenu');
+const profileDialog = document.getElementById('profileDialog');
+const modalDynamicTitle = document.getElementById('modalDynamicTitle');
+const profileSummary = document.getElementById('profileSummary');
+const userNameInput = document.getElementById('userNameInput');
+const favMovieInput = document.getElementById('favMovieInput');
+const userBioInput = document.getElementById('userBioInput');
+
+const MODAL_TITLES = {
+  perso: '👤 Mon profil perso',
+  export: '💾 Exporter les infos',
+  about: 'ℹ️ À propos',
+  links: '🔗 Liens cinéma'
+};
+
+function closeDropdown() {
+  profileMenu.hidden = true;
+  profileMenuBtn.setAttribute('aria-expanded', 'false');
+}
+
+profileMenuBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const willOpen = profileMenu.hidden;
+  profileMenu.hidden = !willOpen;
+  profileMenuBtn.setAttribute('aria-expanded', String(willOpen));
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#profileDropdown')) closeDropdown();
+});
+
+function openProfileModal(tabKey = 'perso') {
+  closeDropdown();
+  userNameInput.value = prefs.userName || '';
+  favMovieInput.value = prefs.favMovie || '';
+  userBioInput.value = prefs.userBio || '';
+
+  if (films.length === 0) {
+    profileSummary.textContent = 'Aucune fiche enregistrée pour le moment.';
+  } else {
+    const avg = (films.reduce((acc, f) => acc + f.rating, 0) / films.length).toFixed(1);
+    profileSummary.textContent = `${films.length} film(s) enregistré(s) • Note moyenne : ${avg}/5`;
+  }
+
+  switchModalTab(tabKey);
+  profileDialog.showModal();
+}
+
+function switchModalTab(tabKey) {
+  modalDynamicTitle.textContent = MODAL_TITLES[tabKey] || '👤 Profil';
+  document.querySelectorAll('[data-tab-btn]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tabBtn === tabKey);
+  });
+  document.querySelectorAll('[data-pane]').forEach(pane => {
+    pane.hidden = pane.dataset.pane !== tabKey;
+  });
+}
+
+document.querySelectorAll('[data-modal-tab]').forEach(item => {
+  item.addEventListener('click', () => openProfileModal(item.dataset.modalTab));
+});
+
+document.querySelectorAll('[data-tab-btn]').forEach(btn => {
+  btn.addEventListener('click', () => switchModalTab(btn.dataset.tabBtn));
+});
+
+document.getElementById('saveProfileBtn').addEventListener('click', () => {
+  prefs.userName = userNameInput.value.trim();
+  prefs.favMovie = favMovieInput.value.trim();
+  prefs.userBio = userBioInput.value.trim();
+  applyPreferences();
+  profileDialog.close();
+});
+
+document.getElementById('closeProfileBtn').addEventListener('click', () => profileDialog.close());
+profileDialog.addEventListener('click', (e) => {
+  if (e.target === profileDialog) profileDialog.close();
+});
+
+
+
+
+const form = document.getElementById('filmForm');
+const formTitle = document.getElementById('formTitle');
+const toggleFormBtn = document.getElementById('toggleFormBtn');
+const formHeaderToggle = document.querySelector('.panel-header-toggle');
+const submitBtn = document.getElementById('submitBtn');
+const cancelEditBtn = document.getElementById('cancelEditBtn');
+const searchInput = document.getElementById('searchInput');
+const filterGenre = document.getElementById('filterGenre');
+const filterDecade = document.getElementById('filterDecade');
+const filterMinRating = document.getElementById('filterMinRating');
+const sortBy = document.getElementById('sortBy');
+const statsBar = document.getElementById('statsBar');
+const filmsContainer = document.getElementById('filmsContainer');
+const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+resetFiltersBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  filterGenre.value = '';
+  filterDecade.value = '';
+  filterMinRating.value = '0';
+  sortBy.value = 'recent';
+  renderFilms();
+});
+
+// Déplier / Replier le formulaire
+function setFormCollapsed(collapsed) {
+  form.hidden = collapsed;
+  formHeaderToggle.classList.toggle('is-collapsed', collapsed);
+  toggleFormBtn.setAttribute('aria-expanded', String(!collapsed));
+  toggleFormBtn.textContent = collapsed ? '▼ Déplier' : '▲ Replier';
+}
+
+toggleFormBtn.addEventListener('click', () => setFormCollapsed(!form.hidden));
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = document.getElementById('filmId').value;
+
+  const filmData = {
+    id: id || Date.now().toString(),
+    title: document.getElementById('title').value.trim(),
+    director: document.getElementById('director').value.trim(),
+    year: document.getElementById('year').value ? parseInt(document.getElementById('year').value, 10) : null,
+    genre: document.getElementById('genre').value,
+    rating: parseFloat(document.getElementById('rating').value),
+    watchDate: document.getElementById('watchDate').value,
+    platform: document.getElementById('platform').value.trim(),
+    tags: document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean),
+    notes: document.getElementById('notes').value.trim(),
+    story: document.getElementById('story').value.trim(),
+    directing: document.getElementById('directing').value.trim(),
+    music: document.getElementById('music').value.trim(),
+    quote: document.getElementById('quote').value.trim(),
+    createdAt: id ? (films.find(f => f.id === id)?.createdAt || Date.now()) : Date.now()
+  };
+
+  films = id ? films.map(f => (f.id === id ? filmData : f)) : [filmData, ...films];
+  saveAndRender();
+  resetForm();
+});
+
+cancelEditBtn.addEventListener('click', resetForm);
+searchInput.addEventListener('input', renderFilms);
+filterGenre.addEventListener('change', renderFilms);
+filterDecade.addEventListener('change', renderFilms);
+filterMinRating.addEventListener('change', renderFilms);
+sortBy.addEventListener('change', renderFilms);
+
+filmsContainer.addEventListener('click', (e) => {
+  const speakBtn = e.target.closest('[data-speak]');
+  const editBtn = e.target.closest('[data-edit]');
+  const deleteBtn = e.target.closest('[data-delete]');
+
+  if (speakBtn) {
+    const film = films.find(f => f.id === speakBtn.dataset.speak);
+    if (film) speakText(buildFilmSpeechText(film), film.id);
+  }
+  if (editBtn) editFilm(editBtn.dataset.edit);
+  if (deleteBtn) deleteFilm(deleteBtn.dataset.delete);
+});
+
+function saveAndRender() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(films));
+  renderFilms();
+  if (!timelineView.hidden) {
+    populateTimelineYears();
+    renderTimeline();
+  }
+}
+
+function matchDecadeFilter(year, decade) {
+  if (!decade) return true;
+  if (!year) return false;
+  if (decade === 'classic') return year < 1980;
+  const start = parseInt(decade, 10);
+  return year >= start && year < start + 10;
+}
+
+function renderFilms() {
+  const search = searchInput.value.toLowerCase();
+  const genre = filterGenre.value;
+  const decade = filterDecade.value;
+  const minRating = parseFloat(filterMinRating.value) || 0;
+  const sort = sortBy.value;
+
+  const filtered = films.filter(f => {
+    const matchGenre = !genre || f.genre === genre;
+    const matchDecade = matchDecadeFilter(f.year, decade);
+    const matchRating = f.rating >= minRating;
+    const haystack = `${f.title} ${f.director} ${f.platform || ''} ${f.notes} ${f.story || ''} ${f.directing || ''} ${f.music || ''} ${f.quote || ''} ${f.tags.join(' ')} ${f.year || ''}`.toLowerCase();
+    return matchGenre && matchDecade && matchRating && (!search || haystack.includes(search));
+  });
+
+  filtered.sort((a, b) => {
+    if (sort === 'rating') return b.rating - a.rating;
+    if (sort === 'yearDesc') return (b.year || 0) - (a.year || 0);
+    if (sort === 'yearAsc') return (a.year || 9999) - (b.year || 9999);
+    if (sort === 'title') return a.title.localeCompare(b.title);
+    return b.createdAt - a.createdAt;
+  });
+
+  const hasActiveFilters = Boolean(search || genre || decade || minRating > 0 || sort !== 'recent');
+  resetFiltersBtn.hidden = !hasActiveFilters;
+
+  currentFilteredFilms = filtered;
+  statsBar.textContent = `${filtered.length}/${films.length}`;
+
+  if (!filtered.length) {
+    filmsContainer.innerHTML = `<div class="empty">Aucune fiche ne correspond à ces critères.</div>`;
+    return;
+  }
+
+  filmsContainer.innerHTML = filtered.map(f => {
+    const hasAnalysis = f.story || f.directing || f.music;
+    return `
+      <article class="card" data-card-id="${f.id}">
+        <div class="card-header">
+          <h3>${escapeHTML(f.title)}</h3>
+          <span class="rating">★ ${f.rating}/5</span>
+        </div>
+        <div class="meta">${f.director ? escapeHTML(f.director) : 'Réalisateur inconnu'}${f.year ? ` • ${f.year}` : ''}</div>
+        <div>
+          <span class="badge">${escapeHTML(f.genre)}</span>
+          ${f.platform ? `<span class="badge">📍 ${escapeHTML(f.platform)}</span>` : ''}
+          ${f.tags.map(t => `<span class="badge">#${escapeHTML(t)}</span>`).join('')}
+        </div>
+        ${f.notes ? `<p class="review">${escapeHTML(f.notes)}</p>` : ''}
+        ${hasAnalysis ? `
+          <div class="card-analysis">
+            ${f.story ? `<div><strong>Scénario :</strong> ${escapeHTML(f.story)}</div>` : ''}
+            ${f.directing ? `<div><strong>Mise en scène :</strong> ${escapeHTML(f.directing)}</div>` : ''}
+            ${f.music ? `<div><strong>Musique :</strong> ${escapeHTML(f.music)}</div>` : ''}
+          </div>
+        ` : ''}
+        ${f.quote ? `<blockquote class="card-quote">« ${escapeHTML(f.quote)} »</blockquote>` : ''}
+        <div class="card-footer">
+          <span>${f.watchDate ? 'Vu le ' + formatDate(f.watchDate) : ''}</span>
+          <div class="card-actions">
+            <button type="button" class="secondary small-btn" data-speak="${f.id}" title="Écouter">🔊</button>
+            <button type="button" class="secondary small-btn" data-edit="${f.id}">Modifier</button>
+            <button type="button" class="danger" data-delete="${f.id}">Suppr.</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function editFilm(id) {
+  const f = films.find(item => item.id === id);
+  if (!f) return;
+
+  setFormCollapsed(false);
+  document.getElementById('filmId').value = f.id;
+  document.getElementById('title').value = f.title;
+  document.getElementById('director').value = f.director;
+  document.getElementById('year').value = f.year || '';
+  document.getElementById('genre').value = f.genre;
+  document.getElementById('rating').value = f.rating;
+  document.getElementById('watchDate').value = f.watchDate || '';
+  document.getElementById('platform').value = f.platform || '';
+  document.getElementById('tags').value = f.tags.join(', ');
+  document.getElementById('notes').value = f.notes;
+  document.getElementById('story').value = f.story || '';
+  document.getElementById('directing').value = f.directing || '';
+  document.getElementById('music').value = f.music || '';
+  document.getElementById('quote').value = f.quote || '';
+
+  if (f.story || f.directing || f.music || f.quote) {
+    document.querySelector('.extra-details').open = true;
+  }
+
+  formTitle.textContent = 'Modifier la fiche';
+  submitBtn.textContent = 'Mettre à jour';
+  cancelEditBtn.hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetForm() {
+  form.reset();
+  document.getElementById('filmId').value = '';
+  document.querySelector('.extra-details').open = false;
+  formTitle.textContent = 'Nouvelle fiche film';
+  submitBtn.textContent = 'Enregistrer la fiche';
+  cancelEditBtn.hidden = true;
+}
+
+function deleteFilm(id) {
+  if (!confirm('Supprimer cette fiche définitivement ?')) return;
+  films = films.filter(f => f.id !== id);
+  saveAndRender();
+}
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(films, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cinematek-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+const importFile = document.getElementById('importFile');
+document.getElementById('importTriggerBtn').addEventListener('click', () => importFile.click());
+importFile.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (Array.isArray(imported)) {
+        films = imported;
+        saveAndRender();
+        alert('Importation réussie !');
+      }
+    } catch {
+      alert('Fichier JSON invalide.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+function formatDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+applyPreferences();
+renderFilms();
+
+
+// =========================================================
+// ONGLET FRISE CHRONOLOGIQUE & STATISTIQUES
+// =========================================================
+const tabListBtn = document.getElementById('tabListBtn');
+const tabTimelineBtn = document.getElementById('tabTimelineBtn');
+const listView = document.getElementById('listView');
+const timelineView = document.getElementById('timelineView');
+const timelineYearSelect = document.getElementById('timelineYearSelect');
+
+const MONTHS_SHORT = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+const MONTHS_FULL = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+
+const tabWatchlistBtn = document.getElementById('tabWatchlistBtn');
+const watchlistView = document.getElementById('watchlistView');
+const watchlistCount = document.getElementById('watchlistCount');
+const watchlistContainer = document.getElementById('watchlistContainer');
+const WATCHLIST_KEY = 'cinematek_watchlist_v1';
+let watchlist = JSON.parse(localStorage.getItem(WATCHLIST_KEY)) || [];
+
+function switchMainTab(target) {
+  tabListBtn.classList.toggle('active', target === 'list');
+  tabWatchlistBtn.classList.toggle('active', target === 'watchlist');
+  tabTimelineBtn.classList.toggle('active', target === 'timeline');
+
+  listView.hidden = target !== 'list';
+  watchlistView.hidden = target !== 'watchlist';
+  timelineView.hidden = target !== 'timeline';
+
+  if (target === 'watchlist') renderWatchlist();
+  if (target === 'timeline') {
+    populateTimelineYears();
+    renderTimeline();
+  }
+}
+
+tabListBtn.addEventListener('click', () => switchMainTab('list'));
+tabWatchlistBtn.addEventListener('click', () => switchMainTab('watchlist'));
+tabTimelineBtn.addEventListener('click', () => switchMainTab('timeline'));
+
+document.getElementById('watchlistForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const title = document.getElementById('watchTitle').value.trim();
+  const source = document.getElementById('watchSource').value.trim();
+  if (!title) return;
+
+  watchlist.unshift({ id: Date.now().toString(), title, source });
+  saveWatchlist();
+  e.target.reset();
+});
+
+watchlistContainer.addEventListener('click', (e) => {
+  const seenBtn = e.target.closest('[data-seen]');
+  const delWatchBtn = e.target.closest('[data-del-watch]');
+
+  if (seenBtn) {
+    const item = watchlist.find(w => w.id === seenBtn.dataset.seen);
+    if (!item) return;
+    watchlist = watchlist.filter(w => w.id !== item.id);
+    saveWatchlist();
+    setFormCollapsed(false);
+    document.getElementById('title').value = item.title;
+    if (item.source) document.getElementById('platform').value = item.source;
+    document.getElementById('watchDate').value = new Date().toISOString().slice(0, 10);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  if (delWatchBtn) {
+    watchlist = watchlist.filter(w => w.id !== delWatchBtn.dataset.delWatch);
+    saveWatchlist();
+  }
+});
+
+function saveWatchlist() {
+  localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
+  renderWatchlist();
+}
+
+function renderWatchlist() {
+  watchlistCount.textContent = watchlist.length;
+  if (!watchlist.length) {
+    watchlistContainer.innerHTML = `<div class="empty">Ta liste d'envies est vide. Note un film à découvrir !</div>`;
+    return;
+  }
+  watchlistContainer.innerHTML = watchlist.map(w => `
+    <div class="watch-item">
+      <div class="watch-info">
+        <strong>${escapeHTML(w.title)}</strong>
+        ${w.source ? `<small>💡 ${escapeHTML(w.source)}</small>` : ''}
+      </div>
+      <div class="watch-actions">
+        <button type="button" class="small-btn" data-seen="${w.id}" title="Marquer comme vu et créer sa fiche">✓ Vu</button>
+        <button type="button" class="danger" data-del-watch="${w.id}" title="Retirer">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+
+timelineYearSelect.addEventListener('change', renderTimeline);
+
+function getFilmDateObj(f) {
+  if (f.watchDate) return new Date(f.watchDate + 'T12:00:00');
+  return new Date(f.createdAt);
+}
+
+function populateTimelineYears() {
+  const years = [...new Set(films.map(f => getFilmDateObj(f).getFullYear()))].sort((a, b) => b - a);
+  const currentVal = timelineYearSelect.value;
+  timelineYearSelect.innerHTML = `<option value="all">Toutes les années</option>` +
+    years.map(y => `<option value="${y}">${y}</option>`).join('');
+  if (years.map(String).includes(currentVal)) timelineYearSelect.value = currentVal;
+}
+
+function renderTimeline() {
+  const selectedYear = timelineYearSelect.value;
+  const statsHighlights = document.getElementById('statsHighlights');
+  const monthlyChart = document.getElementById('monthlyChart');
+  const timelineList = document.getElementById('timelineList');
+
+  const pool = selectedYear === 'all'
+    ? films
+    : films.filter(f => String(getFilmDateObj(f).getFullYear()) === selectedYear);
+
+  if (!pool.length) {
+    statsHighlights.innerHTML = '';
+    monthlyChart.innerHTML = '';
+    timelineList.innerHTML = `<div class="empty">Aucun visionnage sur cette période.</div>`;
+    return;
+  }
+
+  // Comptage par mois et par genre
+  const monthCounts = Array(12).fill(0);
+  const genreCounts = {};
+  pool.forEach(f => {
+    monthCounts[getFilmDateObj(f).getMonth()]++;
+    genreCounts[f.genre] = (genreCounts[f.genre] || 0) + 1;
+  });
+
+  const maxMonth = Math.max(...monthCounts, 1);
+  const bestMonthIdx = monthCounts.indexOf(Math.max(...monthCounts));
+  const favGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0];
+  const avgRating = (pool.reduce((s, f) => s + f.rating, 0) / pool.length).toFixed(1);
+
+  statsHighlights.innerHTML = `
+    <div class="stat-box"><span class="stat-label">Films vus</span><span class="stat-value">🎬 ${pool.length}</span></div>
+    <div class="stat-box"><span class="stat-label">Note moyenne</span><span class="stat-value">★ ${avgRating} / 5</span></div>
+    <div class="stat-box"><span class="stat-label">Genre préféré</span><span class="stat-value">${escapeHTML(favGenre[0])} (${favGenre[1]})</span></div>
+    <div class="stat-box"><span class="stat-label">Mois le plus actif</span><span class="stat-value">${MONTHS_FULL[bestMonthIdx]} (${monthCounts[bestMonthIdx]})</span></div>
+  `;
+
+  monthlyChart.innerHTML = monthCounts.map((count, i) => `
+    <div class="month-col" title="${MONTHS_FULL[i]} : ${count} film(s)">
+      <span class="month-count">${count || ''}</span>
+      <div class="month-bar" style="height: ${Math.round((count / maxMonth) * 65)}px"></div>
+      <span class="month-name">${MONTHS_SHORT[i]}</span>
+    </div>
+  `).join('');
+
+  // Frise chronologique triée du plus récent au plus ancien
+  const sorted = [...pool].sort((a, b) => getFilmDateObj(b) - getFilmDateObj(a));
+  const groups = {};
+  sorted.forEach(f => {
+    const d = getFilmDateObj(f);
+    const key = `${MONTHS_FULL[d.getMonth()]} ${d.getFullYear()}`;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(f);
+  });
+
+  timelineList.innerHTML = Object.entries(groups).map(([label, items]) => `
+    <div class="timeline-group">
+      <h3>${label} (${items.length})</h3>
+      ${items.map(f => `
+        <div class="timeline-item">
+          <span><strong>${escapeHTML(f.title)}</strong> <small style="color:var(--muted)">• ${escapeHTML(f.genre)}</small></span>
+          <span class="rating">★ ${f.rating}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// =========================================================
+// EXPORT CSV (EXCEL / NUMBERS / GOOGLE SHEETS)
+// =========================================================
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  if (!films.length) return alert('Aucune fiche à exporter.');
+
+  const headers = ['Titre', 'Réalisateur', 'Année', 'Genre', 'Note (/5)', 'Date de visionnage', 'Lieu / Plateforme', 'Mots-clés', 'Ressenti', 'Scénario', 'Mise en scène', 'Musique', 'Citation'];
+  const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+  const rows = films.map(f => [
+    f.title, f.director, f.year || '', f.genre, f.rating,
+    f.watchDate || '', f.platform || '', (f.tags || []).join(', '),
+    f.notes || '', f.story || '', f.directing || '', f.music || '', f.quote || ''
+  ].map(escapeCsv).join(';'));
+
+  const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cinematek-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+renderWatchlist();
+
+// =========================================================
+// ENREGISTREMENT DU SERVICE WORKER (MODE HORS-LIGNE)
+// =========================================================
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}

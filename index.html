@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr" data-mode="light" data-color="rose">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La CinémaTEK</title>
+  <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+	  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+
+  <meta name="theme-color" content="#eba8c3" />
+
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-row-top">
+        <h1 id="appTitle">🎞️ La CinémaTEK</h1>
+            <div class="profile-dropdown" id="profileDropdown">
+          <button type="button" class="secondary profile-btn" id="profileMenuBtn" aria-expanded="false" aria-haspopup="menu">
+            👤 Profil ▾
+          </button>
+          <div class="dropdown-menu" id="profileMenu" role="menu" hidden>
+            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="perso">👤 Mon profil perso</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="export">💾 Exporter les infos</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="about">ℹ️ À propos</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="links">🔗 Liens</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barre des 10 puces pastel + boutons d'accessibilité -->
+      <div class="toolbar" role="toolbar" aria-label="Apparence et accessibilité">
+        <div class="color-swatches" role="group" aria-label="Camaïeu de couleurs pastel">
+          <button type="button" class="swatch" data-color="yellow" title="Jaune doux" aria-label="Jaune doux"></button>
+          <button type="button" class="swatch" data-color="orange" title="Orange doux" aria-label="Orange doux"></button>
+          <button type="button" class="swatch" data-color="red" title="Rouge clair pastel" aria-label="Rouge clair pastel"></button>
+          <button type="button" class="swatch active" data-color="rose" title="Rose layette" aria-label="Rose layette"></button>
+          <button type="button" class="swatch" data-color="sky" title="Bleu clair" aria-label="Bleu clair"></button>
+          <button type="button" class="swatch" data-color="indigo" title="Bleu foncé doux" aria-label="Bleu foncé doux"></button>
+          <button type="button" class="swatch" data-color="mint" title="Vert clair" aria-label="Vert clair"></button>
+          <button type="button" class="swatch" data-color="forest" title="Vert foncé forêt" aria-label="Vert foncé forêt"></button>
+          <button type="button" class="swatch" data-color="chestnut" title="Marron glacé doux" aria-label="Marron glacé doux"></button>
+          <button type="button" class="swatch" data-color="mouse" title="Gris souris" aria-label="Gris souris"></button>
+        </div>
+
+        <span class="toolbar-sep" aria-hidden="true"></span>
+
+        <button type="button" class="tool-btn" id="toggleModeBtn" aria-pressed="false">
+          🌙 Sombre
+        </button>
+
+        <button type="button" class="tool-btn" id="toggleVisionBtn" aria-pressed="false">
+          👁️ Confort visuel
+        </button>
+
+        <button type="button" class="tool-btn" id="ttsAllBtn" aria-pressed="false">
+          🔊 Lire tout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Frame 1 : Formulaire dépliable & Fiche enrichie -->
+    <section class="panel" aria-labelledby="formTitle">
+      <div class="panel-header-toggle">
+        <h2 id="formTitle">Nouvelle fiche film</h2>
+        <button type="button" class="secondary small-btn" id="toggleFormBtn" aria-expanded="true">
+          ▲ Replier
+        </button>
+      </div>
+
+      <form id="filmForm">
+        <input type="hidden" id="filmId" />
+
+        <div class="form-group">
+          <label for="title">Titre du film *</label>
+          <input type="text" id="title" required placeholder="Ex : Past Lives" />
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="director">Réalisateur·rice</label>
+            <input type="text" id="director" placeholder="Ex : Celine Song" />
+          </div>
+          <div class="form-group">
+            <label for="year">Année</label>
+            <input type="number" id="year" min="1888" max="2035" placeholder="2023" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="genre">Genre</label>
+            <select id="genre">
+              <option value="Drame">Drame</option>
+              <option value="Comédie">Comédie</option>
+              <option value="Science-Fiction">Science-Fiction</option>
+              <option value="Thriller">Thriller</option>
+              <option value="Horreur">Horreur</option>
+              <option value="Action / Aventure">Action / Aventure</option>
+              <option value="Animation">Animation</option>
+              <option value="Documentaire">Documentaire</option>
+              <option value="Romance">Romance</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rating">Note (/ 5)</label>
+            <select id="rating">
+              <option value="5">★★★★★ (5/5)</option>
+              <option value="4.5">★★★★½ (4.5/5)</option>
+              <option value="4" selected>★★★★☆ (4/5)</option>
+              <option value="3.5">★★★½☆ (3.5/5)</option>
+              <option value="3">★★★☆☆ (3/5)</option>
+              <option value="2">★★☆☆☆ (2/5)</option>
+              <option value="1">★☆☆☆☆ (1/5)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="watchDate">Date de visionnage</label>
+            <input type="date" id="watchDate" />
+          </div>
+          <div class="form-group">
+            <label for="platform">Lieu / Plateforme</label>
+            <input type="text" id="platform" placeholder="Ex : Cinéma, Arte, DVD..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tags">Mots-clés / Thèmes (séparés par des virgules)</label>
+          <input type="text" id="tags" placeholder="Ex : mélancolie, photo, huis clos" />
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Ressenti général</label>
+          <textarea id="notes" placeholder="Ce que j'ai aimé, l'émotion globale..."></textarea>
+        </div>
+
+        <!-- Rubriques détaillées optionnelles -->
+        <details class="extra-details">
+          <summary>✍️ Détails d'analyse (scénario, mise en scène, musique, citation)</summary>
+          <div class="details-body">
+            <div class="form-group">
+              <label for="story">Scénario / Histoire</label>
+              <textarea id="story" class="compact-area" placeholder="Rythme, écriture, personnages..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="directing">Mise en scène / Image</label>
+              <textarea id="directing" class="compact-area" placeholder="Cadrage, lumière, décors, jeu d'acteur..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="music">Musique / Bande-son</label>
+              <input type="text" id="music" placeholder="Compositeur, ambiance sonore..." />
+            </div>
+            <div class="form-group">
+              <label for="quote">Citation marquante</label>
+              <input type="text" id="quote" placeholder="« Une réplique à retenir... »" />
+            </div>
+          </div>
+        </details>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn">Enregistrer la fiche</button>
+          <button type="button" class="secondary" id="cancelEditBtn" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Frame 2 : Fiches enregistrées & Frise chronologique -->
+    <section class="panel" aria-labelledby="listTitle">
+      <div class="list-header">
+        <h2 id="listTitle">Mes fiches</h2>
+        <div class="view-tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tabListBtn" role="tab" aria-selected="true">📋 Vus (<span id="statsBar">0/0</span>)</button>
+          <button type="button" class="tab-btn" id="tabWatchlistBtn" role="tab" aria-selected="false">🍿 À voir (<span id="watchlistCount">0</span>)</button>
+          <button type="button" class="tab-btn" id="tabTimelineBtn" role="tab" aria-selected="false">📅 Frise</button>
+        </div>
+
+      </div>
+
+      <!-- VUE 1 : LISTE & FILTRES AVANCÉS -->
+      <div id="listView">
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="Rechercher un titre, réalisateur, citation, mot-clé..." aria-label="Rechercher" />
+          <div class="row-2">
+            <select id="filterGenre" aria-label="Filtrer par genre">
+              <option value="">Tous les genres</option>
+              <option value="Drame">Drame</option>
+              <option value="Comédie">Comédie</option>
+              <option value="Science-Fiction">Science-Fiction</option>
+              <option value="Thriller">Thriller</option>
+              <option value="Horreur">Horreur</option>
+              <option value="Action / Aventure">Action / Aventure</option>
+              <option value="Animation">Animation</option>
+              <option value="Documentaire">Documentaire</option>
+              <option value="Romance">Romance</option>
+              <option value="Autre">Autre</option>
+            </select>
+            <select id="filterDecade" aria-label="Filtrer par décennie">
+              <option value="">Toutes les époques</option>
+              <option value="2020">Années 2020</option>
+              <option value="2010">Années 2010</option>
+              <option value="2000">Années 2000</option>
+              <option value="1990">Années 1990</option>
+              <option value="1980">Années 1980</option>
+              <option value="classic">Avant 1980</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <select id="filterMinRating" aria-label="Note minimale">
+              <option value="0">Toutes les notes</option>
+              <option value="3">★ 3/5 et plus</option>
+              <option value="4">★ 4/5 et plus</option>
+              <option value="4.5">★ 4.5/5 et plus</option>
+              <option value="5">★ 5/5 uniquement</option>
+            </select>
+            <select id="sortBy" aria-label="Trier par">
+              <option value="recent">Ajout récent</option>
+              <option value="rating">Meilleure note</option>
+              <option value="yearDesc">Année (récent → ancien)</option>
+              <option value="yearAsc">Année (ancien → récent)</option>
+              <option value="title">Ordre alphabétique</option>
+            </select>
+          </div>
+		            <button type="button" class="secondary small-btn reset-filters-btn" id="resetFiltersBtn" hidden>
+            ✕ Réinitialiser les filtres
+          </button>
+
+        </div>
+
+        <div id="filmsContainer" class="grid"></div>
+      </div>
+      <!-- VUE 2 : WATCHLIST (FILMS À VOIR) -->
+      <div id="watchlistView" hidden>
+        <form id="watchlistForm" class="watchlist-form">
+          <div class="row-2">
+            <input type="text" id="watchTitle" required placeholder="Titre du film à voir *" aria-label="Titre du film à voir" />
+            <input type="text" id="watchSource" placeholder="Conseillé par / Où le voir" aria-label="Conseillé par ou plateforme" />
+          </div>
+          <button type="submit" class="small-btn">+ Ajouter à ma liste d'envies</button>
+        </form>
+        <div id="watchlistContainer" class="grid"></div>
+      </div>
+
+      <!-- VUE 2 : FRISE CHRONOLOGIQUE & STATISTIQUES -->
+      <div id="timelineView" hidden>
+        <div class="timeline-controls">
+          <label for="timelineYearSelect" style="margin:0;">Année de visionnage :</label>
+          <select id="timelineYearSelect" style="width:auto;"></select>
+        </div>
+        <div id="statsHighlights" class="stats-grid"></div>
+        <div id="monthlyChart" class="month-chart"></div>
+        <div id="timelineList" class="timeline-list"></div>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- Modale Profil / À propos -->
+   <!-- Modale Profil multi-rubriques -->
+  <dialog id="profileDialog" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalDynamicTitle">👤 Mon profil perso</h2>
+        <button type="button" class="secondary small-btn" id="closeProfileBtn" aria-label="Fermer">✕</button>
+      </div>
+
+      <!-- Navigation interne de la modale -->
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab active" data-tab-btn="perso">Profil</button>
+        <button type="button" class="modal-tab" data-tab-btn="export">Export</button>
+        <button type="button" class="modal-tab" data-tab-btn="about">À propos</button>
+        <button type="button" class="modal-tab" data-tab-btn="links">Liens</button>
+      </div>
+
+      <!-- 1. MON PROFIL PERSO -->
+      <div class="modal-pane" data-pane="perso">
+        <div class="form-group">
+          <label for="userNameInput">Mon prénom (personnalise le titre)</label>
+          <input type="text" id="userNameInput" placeholder="Ex : Camille" />
+        </div>
+        <div class="form-group">
+          <label for="favMovieInput">Mon film culte absolu</label>
+          <input type="text" id="favMovieInput" placeholder="Ex : In the Mood for Love" />
+        </div>
+        <div class="form-group">
+          <label for="userBioInput">Ma petite note / devise ciné</label>
+          <textarea id="userBioInput" class="compact-area" placeholder="Ex : Toujours partant·e pour un bon thriller ou un classique des années 90..."></textarea>
+        </div>
+        <button type="button" id="saveProfileBtn" style="width:100%; margin-bottom:0.9rem;">Enregistrer mon profil</button>
+
+        <div class="stat-box">
+          <span class="stat-label">Mon compteur ciné</span>
+          <span class="stat-value" id="profileSummary" style="font-size:0.92rem;">Aucune fiche enregistrée.</span>
+        </div>
+      </div>
+
+      <!-- 2. EXPORTER LES INFOS -->
+      <div class="modal-pane" data-pane="export" hidden>
+        <p class="muted-text">
+          Tes fiches et ton profil sont sauvegardés localement dans ton navigateur. Exporte un fichier JSON pour conserver une copie de sécurité ou transférer ta CinémaTEK sur un autre appareil.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="exportBtn">⬇️ Sauvegarde complète (JSON)</button>
+          <button type="button" class="secondary" id="exportCsvBtn">📊 Tableau Excel / Numbers (CSV)</button>
+          <button type="button" class="secondary" id="importTriggerBtn">⬆️ Restaurer (JSON)</button>
+          <input type="file" id="importFile" accept=".json" hidden />
+        </div>
+      </div>
+
+      <!-- 3. À PROPOS -->
+      <div class="modal-pane" data-pane="about" hidden>
+        <p class="muted-text">
+          <strong>La CinémaTEK</strong> est ton carnet de bord cinéma personnel, pensé pour être léger, rapide, accessible et 100 % privé.
+        </p>
+        <ul class="about-list">
+          <li><strong>Aucune pub, aucun compte :</strong> tes données ne quittent jamais ton appareil. Aucune connexion internet n'est nécessaire, l'appli fonctionne aussi en mode avion.</li>
+		  <li><strong>Accessible à tous :</strong> 10 camaïeux pastel pour le fnu, un thème clair/sombre pour tes p'tits n'yeux, un mode confort visuel et la lecture vocale intégrée.</li>
+          <li><strong>Des fiches sur mesure :</strong> ressenti libre, analyse détaillée, citations et frise chronologique. Tu écris ce-que-tu-veux.</li>
+        </ul>
+      </div>
+
+      <!-- 4. LIENS -->
+      <div class="modal-pane" data-pane="links" hidden>
+        <p class="muted-text">Ressources cinéma utiles :</p>
+        <ul class="links-list">
+          <li><a href="https://allocine.fr" target="_blank" rel="noopener noreferrer">🎬 AlloCiné</a> — Actualités, sorties et bandes-annonces</li>
+          <li><a href="https://senscritique.com" target="_blank" rel="noopener noreferrer">💬 SensCritique</a> — Avis et listes de la communauté</li>
+          <li><a href="https://letterboxd.com" target="_blank" rel="noopener noreferrer">🟢 Letterboxd</a> — Journal cinéma international</li>
+          <li><a href="https://imdb.com" target="_blank" rel="noopener noreferrer">⭐ IMDb</a> — Base de données, casting et fiches techniques</li>
+          <li><a href="https://themoviedb.org" target="_blank" rel="noopener noreferrer">🎞️ TMDB</a> — Base collaborative de films et affiches</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+
+  <script src="app.js"></script>
+</body>
+</html>

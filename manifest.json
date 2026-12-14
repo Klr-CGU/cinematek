@@ -1,0 +1,18 @@
+{
+  "name": "La CinémaTEK",
+  "short_name": "CinémaTEK",
+  "description": "Mon journal de bord et fiches de lecture cinéma",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fdf5f9",
+  "theme_color": "#eba8c3",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
