@@ -6,11 +6,11 @@
   "start_url": "/cinematek/index.html",
   "scope": "/cinematek/",
   "display": "standalone",
-  "background_color": "#fdf5f9",
-  "theme_color": "#eba8c3",
+  "background_color": "#1b263b",
+  "theme_color": "#1b263b",
   "icons": [
     {
-      "src": "/cinematek/icon.png",
+      "src": "/cinematek/icon.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
