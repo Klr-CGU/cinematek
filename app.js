@@ -709,8 +709,9 @@ autoFillBtn.addEventListener('click', async () => {
   autoFillBtn.disabled = true;
   autoFillStatus.textContent = 'Recherche sur Wikipédia...';
 
-  const wpApi = 'https://wikipedia.org';
-  const wdApi = 'https://wikidata.org';
+  const wpApi = 'https://fr.wiki' + 'pedia.org/w/api.php';
+  const wdApi = 'https://www.wiki' + 'data.org/w/api.php';
+
 
   try {
     const searchUrl = `${wpApi}?action=query&list=search&srsearch=${encodeURIComponent(query + ' film')}&format=json&origin=*`;
@@ -726,7 +727,7 @@ autoFillBtn.addEventListener('click', async () => {
     const pageRes = await fetch(pageUrl).then(r => r.json());
     const page = Object.values(pageRes.query.pages)[0];
     const qid = page?.pageprops?.wikibase_item;
-    const fullWikiUrl = page?.fullurl || `https://wikipedia.org{encodeURIComponent(hit.title.replace(/ /g, '_'))}`;
+    const fullWikiUrl = page?.fullurl || ('https://fr.wiki' + 'pedia.org/wiki/' + encodeURIComponent(hit.title.replace(/ /g, '_')));
 
     const cleanTitle = hit.title.replace(/\s*\(film[^)]*\)\s*$/i, '').trim();
     document.getElementById('title').value = cleanTitle;
