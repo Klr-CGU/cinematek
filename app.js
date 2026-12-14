@@ -237,12 +237,18 @@ form.addEventListener('submit', (e) => {
     directing: document.getElementById('directing').value.trim(),
     music: document.getElementById('music').value.trim(),
     quote: document.getElementById('quote').value.trim(),
+	    wikiUrl: document.getElementById('wikiUrl').value.trim(),
+
     createdAt: id ? (films.find(f => f.id === id)?.createdAt || Date.now()) : Date.now()
   };
 
   films = id ? films.map(f => (f.id === id ? filmData : f)) : [filmData, ...films];
   saveAndRender();
   resetForm();
+    document.getElementById('wikiUrl').value = '';
+  document.getElementById('wikiLinkBtn').hidden = true;
+  document.getElementById('autoFillStatus').textContent = '';
+
 });
 
 cancelEditBtn.addEventListener('click', resetForm);
@@ -342,6 +348,8 @@ function renderFilms() {
         <div class="card-footer">
           <span>${f.watchDate ? 'Vu le ' + formatDate(f.watchDate) : ''}</span>
           <div class="card-actions">
+		            ${f.wikiUrl ? `<a href="${escapeHTML(f.wikiUrl)}" target="_blank" rel="noopener noreferrer" class="wiki-link-btn" title="Lire le synopsis sur Wikipédia">📖</a>` : ''}
+
             <button type="button" class="secondary small-btn" data-speak="${f.id}" title="Écouter">🔊</button>
             <button type="button" class="secondary small-btn" data-edit="${f.id}">Modifier</button>
             <button type="button" class="danger" data-delete="${f.id}">Suppr.</button>
@@ -371,7 +379,12 @@ function editFilm(id) {
   document.getElementById('directing').value = f.directing || '';
   document.getElementById('music').value = f.music || '';
   document.getElementById('quote').value = f.quote || '';
-
+  document.getElementById('wikiUrl').value = f.wikiUrl || '';
+ 
+  const wikiBtn = document.getElementById('wikiLinkBtn');
+  wikiBtn.href = f.wikiUrl || '#';
+  wikiBtn.hidden = !f.wikiUrl;
+  
   if (f.story || f.directing || f.music || f.quote) {
     document.querySelector('.extra-details').open = true;
   }
@@ -658,3 +671,109 @@ renderWatchlist();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+// =========================================================
+// PRÉ-REMPLISSAGE AUTOMATIQUE VIA WIKIPÉDIA + WIKIDATA
+// =========================================================
+const autoFillBtn = document.getElementById('autoFillBtn');
+const autoFillStatus = document.getElementById('autoFillStatus');
+const wikiLinkBtn = document.getElementById('wikiLinkBtn');
+const wikiUrlInput = document.getElementById('wikiUrl');
+
+const GENRE_MAP = [
+  { keys: ['court métrage', 'court-métrage'], value: 'Court-métrage' },
+  { keys: ['comédie musicale', 'musical'], value: 'Comédie musicale' },
+  { keys: ['comédie dramatique'], value: 'Comédie dramatique' },
+  { keys: ['western', 'guerre'], value: 'Western / Guerre' },
+  { keys: ['biographique', 'biopic', 'historique', 'histoire'], value: 'Biopic / Historique' },
+  { keys: ['science-fiction', 'anticipation', 'cyberpunk'], value: 'Science-Fiction' },
+  { keys: ['fantastique', 'fantasy', 'merveilleux'], value: 'Fantastique' },
+  { keys: ['horreur', 'épouvante', 'slasher', 'zombie'], value: 'Horreur' },
+  { keys: ['policier', 'polar', 'noir', 'gangster'], value: 'Policier / Polar' },
+  { keys: ['thriller', 'espionnage', 'suspense'], value: 'Thriller' },
+  { keys: ['animation', 'animé'], value: 'Animation' },
+  { keys: ['documentaire'], value: 'Documentaire' },
+  { keys: ['romance', 'romantique', 'amour'], value: 'Romance' },
+  { keys: ['comédie', 'humoristique', 'satire'], value: 'Comédie' },
+  { keys: ['action', 'aventure', 'super-héros', 'arts martiaux'], value: 'Action / Aventure' },
+  { keys: ['drame', 'dramatique'], value: 'Drame' }
+];
+
+autoFillBtn.addEventListener('click', async () => {
+  const query = document.getElementById('title').value.trim();
+  if (!query) {
+    autoFillStatus.textContent = 'Saisis d’abord un titre de film.';
+    return;
+  }
+
+  autoFillBtn.disabled = true;
+  autoFillStatus.textContent = 'Recherche sur Wikipédia...';
+
+  const wpApi = 'https://wikipedia.org';
+  const wdApi = 'https://wikidata.org';
+
+  try {
+    const searchUrl = `${wpApi}?action=query&list=search&srsearch=${encodeURIComponent(query + ' film')}&format=json&origin=*`;
+    const searchRes = await fetch(searchUrl).then(r => r.json());
+    const hit = searchRes?.query?.search?.[0];
+
+    if (!hit) {
+      autoFillStatus.textContent = 'Aucun film trouvé sur Wikipédia.';
+      return;
+    }
+
+    const pageUrl = `${wpApi}?action=query&prop=pageprops|info&inprop=url&titles=${encodeURIComponent(hit.title)}&format=json&origin=*`;
+    const pageRes = await fetch(pageUrl).then(r => r.json());
+    const page = Object.values(pageRes.query.pages)[0];
+    const qid = page?.pageprops?.wikibase_item;
+    const fullWikiUrl = page?.fullurl || `https://wikipedia.org{encodeURIComponent(hit.title.replace(/ /g, '_'))}`;
+
+    const cleanTitle = hit.title.replace(/\s*\(film[^)]*\)\s*$/i, '').trim();
+    document.getElementById('title').value = cleanTitle;
+    wikiUrlInput.value = fullWikiUrl;
+    wikiLinkBtn.href = fullWikiUrl;
+    wikiLinkBtn.hidden = false;
+
+    if (!qid) {
+      autoFillStatus.textContent = `Page trouvée (« ${cleanTitle} »), mais fiche technique incomplète.`;
+      return;
+    }
+
+    const wdUrl = `${wdApi}?action=wbgetentities&ids=${qid}&props=claims&format=json&origin=*`;
+    const wdRes = await fetch(wdUrl).then(r => r.json());
+    const claims = wdRes?.entities?.[qid]?.claims || {};
+
+    const dateStr = claims.P577?.[0]?.mainsnak?.datavalue?.value?.time;
+    if (dateStr) {
+      const yearMatch = dateStr.match(/\+?(\d{4})/);
+      if (yearMatch) document.getElementById('year').value = yearMatch[1];
+    }
+
+    const directorIds = (claims.P57 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+    const genreIds = (claims.P136 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+    const idsToResolve = [...new Set([...directorIds, ...genreIds])];
+
+    if (idsToResolve.length) {
+      const labelsUrl = `${wdApi}?action=wbgetentities&ids=${idsToResolve.join('|')}&props=labels&languages=fr&format=json&origin=*`;
+      const labelsRes = await fetch(labelsUrl).then(r => r.json());
+      const entities = labelsRes?.entities || {};
+
+      if (directorIds.length) {
+        const names = directorIds.map(id => entities[id]?.labels?.fr?.value).filter(Boolean);
+        if (names.length) document.getElementById('director').value = names.join(', ');
+      }
+
+      if (genreIds.length) {
+        const rawGenres = genreIds.map(id => (entities[id]?.labels?.fr?.value || '').toLowerCase()).join(' ');
+        const matched = GENRE_MAP.find(g => g.keys.some(k => rawGenres.includes(k)));
+        if (matched) document.getElementById('genre').value = matched.value;
+      }
+    }
+
+    autoFillStatus.textContent = `✅ Infos remplies (« ${cleanTitle} »).`;
+  } catch {
+    autoFillStatus.textContent = 'Impossible de joindre Wikipédia (vérifie ta connexion).';
+  } finally {
+    autoFillBtn.disabled = false;
+  }
+});

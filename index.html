@@ -77,9 +77,19 @@
       <form id="filmForm">
         <input type="hidden" id="filmId" />
 
-        <div class="form-group">
+                <div class="form-group">
           <label for="title">Titre du film *</label>
-          <input type="text" id="title" required placeholder="Ex : Past Lives" />
+          <div class="row-inline">
+            <input type="text" id="title" required placeholder="Ex : Past Lives" />
+            <button type="button" class="secondary small-btn" id="autoFillBtn" title="Pré-remplir année, réalisateur et genre via Wikipédia">
+              ✨ Auto
+            </button>
+            <a id="wikiLinkBtn" class="wiki-link-btn" href="#" target="_blank" rel="noopener noreferrer" title="Ouvrir le synopsis sur Wikipédia" hidden>
+              📖 Wiki
+            </a>
+          </div>
+          <input type="hidden" id="wikiUrl" />
+          <small id="autoFillStatus" class="muted-text" style="display:block; margin-top:0.25rem;"></small>
         </div>
 
         <div class="row-2">
@@ -99,13 +109,20 @@
             <select id="genre">
               <option value="Drame">Drame</option>
               <option value="Comédie">Comédie</option>
-              <option value="Science-Fiction">Science-Fiction</option>
+              <option value="Comédie dramatique">Comédie dramatique</option>
               <option value="Thriller">Thriller</option>
+              <option value="Policier / Polar">Policier / Polar</option>
+              <option value="Science-Fiction">Science-Fiction</option>
+              <option value="Fantastique">Fantastique</option>
               <option value="Horreur">Horreur</option>
               <option value="Action / Aventure">Action / Aventure</option>
+              <option value="Biopic / Historique">Biopic / Historique</option>
+              <option value="Romance">Romance</option>
               <option value="Animation">Animation</option>
               <option value="Documentaire">Documentaire</option>
-              <option value="Romance">Romance</option>
+              <option value="Comédie musicale">Comédie musicale</option>
+              <option value="Western / Guerre">Western / Guerre</option>
+              <option value="Court-métrage">Court-métrage</option>
               <option value="Autre">Autre</option>
             </select>
           </div>
@@ -122,6 +139,9 @@
             </select>
           </div>
         </div>
+
+
+        
 
         <div class="row-2">
           <div class="form-group">
@@ -195,15 +215,23 @@
               <option value="">Tous les genres</option>
               <option value="Drame">Drame</option>
               <option value="Comédie">Comédie</option>
-              <option value="Science-Fiction">Science-Fiction</option>
+              <option value="Comédie dramatique">Comédie dramatique</option>
               <option value="Thriller">Thriller</option>
+              <option value="Policier / Polar">Policier / Polar</option>
+              <option value="Science-Fiction">Science-Fiction</option>
+              <option value="Fantastique">Fantastique</option>
               <option value="Horreur">Horreur</option>
               <option value="Action / Aventure">Action / Aventure</option>
+              <option value="Biopic / Historique">Biopic / Historique</option>
+              <option value="Romance">Romance</option>
               <option value="Animation">Animation</option>
               <option value="Documentaire">Documentaire</option>
-              <option value="Romance">Romance</option>
+              <option value="Comédie musicale">Comédie musicale</option>
+              <option value="Western / Guerre">Western / Guerre</option>
+              <option value="Court-métrage">Court-métrage</option>
               <option value="Autre">Autre</option>
             </select>
+
             <select id="filterDecade" aria-label="Filtrer par décennie">
               <option value="">Toutes les époques</option>
               <option value="2020">Années 2020</option>
