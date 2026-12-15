@@ -5,6 +5,43 @@ const PREFS_KEY = 'cine_fiches_prefs_v1';
 let films = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let currentFilteredFilms = [];
 let isSpeaking = false;
+let currentMediaType = 'film';
+
+const MEDIA_LABELS = {
+  film: { singular: 'film', plural: 'Films', icon: '🎬', newTitle: 'Nouvelle fiche film', directorLabel: 'Réalisateur·rice', wikiHint: 'film', watchPlaceholder: 'Ex : Anatomie d’une chute', csvName: 'Film' },
+  serie: { singular: 'série TV', plural: 'Séries TV', icon: '📺', newTitle: 'Nouvelle fiche série TV', directorLabel: 'Créateur·rice / Showrunner', wikiHint: 'série télévisée', watchPlaceholder: 'Ex : Severance', csvName: 'Série TV' },
+  anime: { singular: 'animé', plural: 'Animés', icon: '⛩️', newTitle: 'Nouvelle fiche animé', directorLabel: 'Réalisateur·rice / Studio', wikiHint: 'anime', watchPlaceholder: 'Ex : Frieren', csvName: 'Animé' }
+};
+
+function getMediaType(item) {
+  return item.mediaType || 'film';
+}
+
+function setMediaType(type) {
+  currentMediaType = type;
+  document.querySelectorAll('.media-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.media === type);
+  });
+
+  const info = MEDIA_LABELS[type];
+  const dirLabel = document.querySelector('label[for="director"]');
+  if (dirLabel) dirLabel.textContent = info.directorLabel;
+
+  const watchTitleInp = document.getElementById('watchTitle');
+  if (watchTitleInp) watchTitleInp.placeholder = info.watchPlaceholder;
+
+  resetForm();
+  renderFilms();
+  renderWatchlist();
+  if (!timelineView.hidden) {
+    populateTimelineYears();
+    renderTimeline();
+  }
+}
+
+document.querySelectorAll('.media-pill').forEach(btn => {
+  btn.addEventListener('click', () => setMediaType(btn.dataset.media));
+});
 
 let prefs = JSON.parse(localStorage.getItem(PREFS_KEY)) || {
   color: 'rose',
@@ -139,12 +176,16 @@ function openProfileModal(tabKey = 'perso') {
   favMovieInput.value = prefs.favMovie || '';
   userBioInput.value = prefs.userBio || '';
 
-  if (films.length === 0) {
-    profileSummary.textContent = 'Aucune fiche enregistrée pour le moment.';
+  const info = MEDIA_LABELS[currentMediaType];
+  const catItems = films.filter(f => getMediaType(f) === currentMediaType);
+
+  if (catItems.length === 0) {
+    profileSummary.textContent = `Aucune fiche (${info.plural.toLowerCase()}) enregistrée pour le moment.`;
   } else {
-    const avg = (films.reduce((acc, f) => acc + f.rating, 0) / films.length).toFixed(1);
-    profileSummary.textContent = `${films.length} film(s) enregistré(s) • Note moyenne : ${avg}/5`;
+    const avg = (catItems.reduce((acc, f) => acc + f.rating, 0) / catItems.length).toFixed(1);
+    profileSummary.textContent = `${info.icon} ${catItems.length} ${info.plural.toLowerCase()} enregistré(s) • Note moyenne : ${avg}/5 (Total global : ${films.length})`;
   }
+
 
   switchModalTab(tabKey);
   profileDialog.showModal();
@@ -224,7 +265,8 @@ form.addEventListener('submit', (e) => {
 
   const filmData = {
     id: id || Date.now().toString(),
-    title: document.getElementById('title').value.trim(),
+    mediaType: id ? (films.find(f => f.id === id)?.mediaType || currentMediaType) : currentMediaType,
+	title: document.getElementById('title').value.trim(),
     director: document.getElementById('director').value.trim(),
     year: document.getElementById('year').value ? parseInt(document.getElementById('year').value, 10) : null,
     genre: document.getElementById('genre').value,
@@ -237,15 +279,14 @@ form.addEventListener('submit', (e) => {
     directing: document.getElementById('directing').value.trim(),
     music: document.getElementById('music').value.trim(),
     quote: document.getElementById('quote').value.trim(),
-	    wikiUrl: document.getElementById('wikiUrl').value.trim(),
-
+	wikiUrl: document.getElementById('wikiUrl').value.trim(),
     createdAt: id ? (films.find(f => f.id === id)?.createdAt || Date.now()) : Date.now()
   };
 
   films = id ? films.map(f => (f.id === id ? filmData : f)) : [filmData, ...films];
   saveAndRender();
   resetForm();
-    document.getElementById('wikiUrl').value = '';
+  document.getElementById('wikiUrl').value = '';
   document.getElementById('wikiLinkBtn').hidden = true;
   document.getElementById('autoFillStatus').textContent = '';
 
@@ -295,7 +336,9 @@ function renderFilms() {
   const minRating = parseFloat(filterMinRating.value) || 0;
   const sort = sortBy.value;
 
-  const filtered = films.filter(f => {
+  const catFilms = films.filter(f => getMediaType(f) === currentMediaType);
+
+  const filtered = catFilms.filter(f => {
     const matchGenre = !genre || f.genre === genre;
     const matchDecade = matchDecadeFilter(f.year, decade);
     const matchRating = f.rating >= minRating;
@@ -315,7 +358,7 @@ function renderFilms() {
   resetFiltersBtn.hidden = !hasActiveFilters;
 
   currentFilteredFilms = filtered;
-  statsBar.textContent = `${filtered.length}/${films.length}`;
+  statsBar.textContent = `${filtered.length}/${catFilms.length}`;
 
   if (!filtered.length) {
     filmsContainer.innerHTML = `<div class="empty">Aucune fiche ne correspond à ces critères.</div>`;
@@ -348,8 +391,7 @@ function renderFilms() {
         <div class="card-footer">
           <span>${f.watchDate ? 'Vu le ' + formatDate(f.watchDate) : ''}</span>
           <div class="card-actions">
-		            ${f.wikiUrl ? `<a href="${escapeHTML(f.wikiUrl)}" target="_blank" rel="noopener noreferrer" class="wiki-link-btn" title="Lire le synopsis sur Wikipédia">📖</a>` : ''}
-
+            ${f.wikiUrl ? `<a href="${escapeHTML(f.wikiUrl)}" target="_blank" rel="noopener noreferrer" class="wiki-link-btn" title="Lire le synopsis sur Wikipédia">📖</a>` : ''}
             <button type="button" class="secondary small-btn" data-speak="${f.id}" title="Écouter">🔊</button>
             <button type="button" class="secondary small-btn" data-edit="${f.id}">Modifier</button>
             <button type="button" class="danger" data-delete="${f.id}">Suppr.</button>
@@ -359,6 +401,7 @@ function renderFilms() {
     `;
   }).join('');
 }
+
 
 function editFilm(id) {
   const f = films.find(item => item.id === id);
@@ -630,7 +673,7 @@ document.getElementById('watchlistForm').addEventListener('submit', (e) => {
   const source = document.getElementById('watchSource').value.trim();
   if (!title) return;
 
-  watchlist.unshift({ id: Date.now().toString(), title, source });
+  watchlist.unshift({ id: Date.now().toString(), mediaType: currentMediaType, title, source });
   saveWatchlist();
   e.target.reset();
 });
@@ -663,12 +706,14 @@ function saveWatchlist() {
 }
 
 function renderWatchlist() {
-  watchlistCount.textContent = watchlist.length;
-  if (!watchlist.length) {
-    watchlistContainer.innerHTML = `<div class="empty">Ta liste d'envies est vide. Note un film à découvrir !</div>`;
+  const info = MEDIA_LABELS[currentMediaType];
+  const catWatch = watchlist.filter(w => getMediaType(w) === currentMediaType);
+  watchlistCount.textContent = catWatch.length;
+  if (!catWatch.length) {
+    watchlistContainer.innerHTML = `<div class="empty">Ta liste d'envies (${info.plural.toLowerCase()}) est vide !</div>`;
     return;
   }
-  watchlistContainer.innerHTML = watchlist.map(w => `
+  watchlistContainer.innerHTML = catWatch.map(w => `
     <div class="watch-item">
       <div class="watch-info">
         <strong>${escapeHTML(w.title)}</strong>
@@ -683,6 +728,7 @@ function renderWatchlist() {
 }
 
 
+
 timelineYearSelect.addEventListener('change', renderTimeline);
 
 function getFilmDateObj(f) {
@@ -690,8 +736,10 @@ function getFilmDateObj(f) {
   return new Date(f.createdAt);
 }
 
+
 function populateTimelineYears() {
-  const years = [...new Set(films.map(f => getFilmDateObj(f).getFullYear()))].sort((a, b) => b - a);
+  const catFilms = films.filter(f => getMediaType(f) === currentMediaType);
+  const years = [...new Set(catFilms.map(f => getFilmDateObj(f).getFullYear()))].sort((a, b) => b - a);
   const currentVal = timelineYearSelect.value;
   timelineYearSelect.innerHTML = `<option value="all">Toutes les années</option>` +
     years.map(y => `<option value="${y}">${y}</option>`).join('');
@@ -703,10 +751,12 @@ function renderTimeline() {
   const statsHighlights = document.getElementById('statsHighlights');
   const monthlyChart = document.getElementById('monthlyChart');
   const timelineList = document.getElementById('timelineList');
+  const info = MEDIA_LABELS[currentMediaType];
 
+  const catFilms = films.filter(f => getMediaType(f) === currentMediaType);
   const pool = selectedYear === 'all'
-    ? films
-    : films.filter(f => String(getFilmDateObj(f).getFullYear()) === selectedYear);
+    ? catFilms
+    : catFilms.filter(f => String(getFilmDateObj(f).getFullYear()) === selectedYear);
 
   if (!pool.length) {
     statsHighlights.innerHTML = '';
@@ -715,7 +765,6 @@ function renderTimeline() {
     return;
   }
 
-  // Comptage par mois et par genre
   const monthCounts = Array(12).fill(0);
   const genreCounts = {};
   pool.forEach(f => {
@@ -729,21 +778,20 @@ function renderTimeline() {
   const avgRating = (pool.reduce((s, f) => s + f.rating, 0) / pool.length).toFixed(1);
 
   statsHighlights.innerHTML = `
-    <div class="stat-box"><span class="stat-label">Films vus</span><span class="stat-value">🎬 ${pool.length}</span></div>
+    <div class="stat-box"><span class="stat-label">${info.plural} vus</span><span class="stat-value">${info.icon} ${pool.length}</span></div>
     <div class="stat-box"><span class="stat-label">Note moyenne</span><span class="stat-value">★ ${avgRating} / 5</span></div>
     <div class="stat-box"><span class="stat-label">Genre préféré</span><span class="stat-value">${escapeHTML(favGenre[0])} (${favGenre[1]})</span></div>
     <div class="stat-box"><span class="stat-label">Mois le plus actif</span><span class="stat-value">${MONTHS_FULL[bestMonthIdx]} (${monthCounts[bestMonthIdx]})</span></div>
   `;
 
   monthlyChart.innerHTML = monthCounts.map((count, i) => `
-    <div class="month-col" title="${MONTHS_FULL[i]} : ${count} film(s)">
+    <div class="month-col" title="${MONTHS_FULL[i]} : ${count}">
       <span class="month-count">${count || ''}</span>
       <div class="month-bar" style="height: ${Math.round((count / maxMonth) * 65)}px"></div>
       <span class="month-name">${MONTHS_SHORT[i]}</span>
     </div>
   `).join('');
 
-  // Frise chronologique triée du plus récent au plus ancien
   const sorted = [...pool].sort((a, b) => getFilmDateObj(b) - getFilmDateObj(a));
   const groups = {};
   sorted.forEach(f => {
@@ -766,6 +814,7 @@ function renderTimeline() {
   `).join('');
 }
 
+
 // =========================================================
 // EXPORT CSV (EXCEL / NUMBERS / GOOGLE SHEETS)
 // =========================================================
@@ -774,16 +823,22 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
 
   askActionConfirmation(
     '📊 Exporter en tableau (CSV)',
-    'Tes fiches de films vont être converties en fichier tableau (.csv) dans tes Téléchargements.\n\nTu pourras l’ouvrir facilement avec Excel, Google Sheets ou Numbers pour consulter ou imprimer ta liste.\n\nContinuer l’export ?',
+    'Tes fiches vont être classées par catégorie (Films, Séries TV, Animés) et exportées en tableau (.csv) dans tes Téléchargements.\n\nContinuer l’export ?',
     () => {
-      const headers = ['Titre', 'Réalisateur', 'Année', 'Genre', 'Note (/5)', 'Date de visionnage', 'Lieu / Plateforme', 'Mots-clés', 'Ressenti', 'Scénario', 'Mise en scène', 'Musique', 'Citation'];
+      const headers = ['Catégorie', 'Titre', 'Réalisateur / Créateur', 'Année', 'Genre', 'Note (/5)', 'Date de visionnage', 'Lieu / Plateforme', 'Mots-clés', 'Ressenti', 'Scénario', 'Mise en scène', 'Musique', 'Citation'];
       const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
-      const rows = films.map(f => [
-        f.title, f.director, f.year || '', f.genre, f.rating,
-        f.watchDate || '', f.platform || '', (f.tags || []).join(', '),
-        f.notes || '', f.story || '', f.directing || '', f.music || '', f.quote || ''
-      ].map(escapeCsv).join(';'));
+      const order = { film: 1, serie: 2, anime: 3 };
+      const sortedFilms = [...films].sort((a, b) => (order[getMediaType(a)] || 9) - (order[getMediaType(b)] || 9));
+
+      const rows = sortedFilms.map(f => {
+        const catName = MEDIA_LABELS[getMediaType(f)]?.csvName || 'Film';
+        return [
+          catName, f.title, f.director, f.year || '', f.genre, f.rating,
+          f.watchDate || '', f.platform || '', (f.tags || []).join(', '),
+          f.notes || '', f.story || '', f.directing || '', f.music || '', f.quote || ''
+        ].map(escapeCsv).join(';');
+      });
 
       const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -796,7 +851,6 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
     }
   );
 });
-
 
 renderWatchlist();
 
@@ -837,8 +891,9 @@ const GENRE_MAP = [
 
 autoFillBtn.addEventListener('click', async () => {
   const query = document.getElementById('title').value.trim();
+  const info = MEDIA_LABELS[currentMediaType];
   if (!query) {
-    autoFillStatus.textContent = 'Saisis d’abord un titre de film.';
+    autoFillStatus.textContent = `Saisis d’abord un titre (${info.singular}).`;
     return;
   }
 
@@ -849,12 +904,12 @@ autoFillBtn.addEventListener('click', async () => {
   const wpApi = 'https://fr.wiki' + 'pedia.org/w/api.php';
 
   try {
-    const searchUrl = `${wpApi}?action=query&list=search&srlimit=5&srsearch=${encodeURIComponent(query + ' film')}&format=json&origin=*`;
+    const searchUrl = `${wpApi}?action=query&list=search&srlimit=5&srsearch=${encodeURIComponent(query + ' ' + info.wikiHint)}&format=json&origin=*`;
     const searchRes = await fetch(searchUrl).then(r => r.json());
     const hits = searchRes?.query?.search || [];
 
     if (!hits.length) {
-      autoFillStatus.textContent = 'Aucun film trouvé sur Wikipédia.';
+      autoFillStatus.textContent = `Aucun résultat (${info.singular}) trouvé sur Wikipédia.`;
       return;
     }
 
@@ -863,7 +918,7 @@ autoFillBtn.addEventListener('click', async () => {
       return;
     }
 
-    autoFillStatus.textContent = 'Plusieurs résultats trouvés, choisis le bon film :';
+    autoFillStatus.textContent = 'Plusieurs résultats trouvés, choisis le bon titre :';
     wikiSuggestions.innerHTML = hits.map(h => {
       const cleanSnippet = h.snippet.replace(/<[^>]+>/g, '');
       return `
@@ -900,7 +955,7 @@ async function applyWikiChoice(wikiPageTitle) {
     const qid = page?.pageprops?.wikibase_item;
     const fullWikiUrl = page?.fullurl || ('https://fr.wiki' + 'pedia.org/wiki/' + encodeURIComponent(wikiPageTitle.replace(/ /g, '_')));
 
-    const cleanTitle = wikiPageTitle.replace(/\s*\(film[^)]*\)\s*$/i, '').trim();
+    const cleanTitle = wikiPageTitle.replace(/\s*\((film|série télévisée|anime)[^)]*\)\s*$/i, '').trim();
     document.getElementById('title').value = cleanTitle;
     wikiUrlInput.value = fullWikiUrl;
     wikiLinkBtn.href = fullWikiUrl;

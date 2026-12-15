@@ -378,3 +378,32 @@ dialog.modal::backdrop { background: rgba(0, 0, 0, 0.65); }
 .wiki-choice-btn:hover { border-color: var(--accent); }
 .wiki-choice-btn strong { display: block; font-size: 0.88rem; }
 .wiki-choice-btn small { color: var(--muted); font-size: 0.76rem; display: block; }
+
+/* Sélecteur de catégorie (Films / Séries TV / Animés) */
+.media-switcher {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 960px;
+  margin: 0.75rem auto 0;
+  padding: 0 1rem;
+}
+.media-pill {
+  flex: 1;
+  max-width: 180px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.media-pill.active {
+  background: var(--accent);
+  color: #1f1b24;
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
