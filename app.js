@@ -1016,7 +1016,28 @@ async function applyWikiChoice(wikiPageTitle) {
       }
     }
 
-	
+	    // Plan B : si Wikidata n'a pas de créateur/réalisateur, lecture directe de l'infobox Wikipédia FR
+    if (!document.getElementById('director').value.trim()) {
+      const parseUrl = `${wpApi}?action=parse&page=${encodeURIComponent(wikiPageTitle)}&prop=text&section=0&format=json&origin=*`;
+      const parseRes = await fetch(parseUrl).then(r => r.json());
+      const htmlText = parseRes?.parse?.text?.['*'];
+      if (htmlText) {
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        const rows = doc.querySelectorAll('.infobox tr, .infobox_v2 tr, .infobox_v3 tr');
+        for (const row of rows) {
+          const th = row.querySelector('th')?.textContent?.toLowerCase() || '';
+          const td = row.querySelector('td');
+          if (td && /(réalisat|créat|showrunner|scénari|auteur|studio)/i.test(th)) {
+            const cleanVal = td.textContent.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+            if (cleanVal) {
+              document.getElementById('director').value = cleanVal;
+              break;
+            }
+          }
+        }
+      }
+    }
+
 	
 
     autoFillStatus.textContent = `✅ Infos remplies (« ${cleanTitle} »).`;
