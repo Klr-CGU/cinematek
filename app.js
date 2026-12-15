@@ -977,32 +977,47 @@ async function applyWikiChoice(wikiPageTitle) {
     const wdRes = await fetch(wdUrl).then(r => r.json());
     const claims = wdRes?.entities?.[qid]?.claims || {};
 
-    const dateStr = claims.P577?.[0]?.mainsnak?.datavalue?.value?.time;
+        // Année : P577 (date de sortie) ou P580 (début de diffusion pour séries/animés)
+    const dateClaim = claims.P577?.[0] || claims.P580?.[0];
+    const dateStr = dateClaim?.mainsnak?.datavalue?.value?.time;
     if (dateStr) {
       const yearMatch = dateStr.match(/\+?(\d{4})/);
       if (yearMatch) document.getElementById('year').value = yearMatch[1];
     }
 
-    const directorIds = (claims.P57 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
-    const genreIds = (claims.P136 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
-    const idsToResolve = [...new Set([...directorIds, ...genreIds])];
+    // Réalisateur (P57), Créateur/Showrunner (P170), Scénariste (P58), ou Studio (P272)
+    const getIds = (prop) => (claims[prop] || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+    let creatorIds = getIds('P57');
+    if (!creatorIds.length) creatorIds = getIds('P170');
+    if (!creatorIds.length) creatorIds = getIds('P58');
+    if (!creatorIds.length && currentMediaType === 'anime') creatorIds = getIds('P272');
+
+    const genreIds = getIds('P136');
+    const idsToResolve = [...new Set([...creatorIds, ...genreIds])];
 
     if (idsToResolve.length) {
-      const labelsUrl = `${wdApi}?action=wbgetentities&ids=${idsToResolve.join('|')}&props=labels&languages=fr&format=json&origin=*`;
+      const labelsUrl = `${wdApi}?action=wbgetentities&ids=${idsToResolve.join('|')}&props=labels&languages=fr,en&format=json&origin=*`;
       const labelsRes = await fetch(labelsUrl).then(r => r.json());
       const entities = labelsRes?.entities || {};
 
-      if (directorIds.length) {
-        const names = directorIds.map(id => entities[id]?.labels?.fr?.value).filter(Boolean);
+      if (creatorIds.length) {
+        const names = creatorIds
+          .map(id => entities[id]?.labels?.fr?.value || entities[id]?.labels?.en?.value)
+          .filter(Boolean);
         if (names.length) document.getElementById('director').value = names.join(', ');
       }
 
       if (genreIds.length) {
-        const rawGenres = genreIds.map(id => (entities[id]?.labels?.fr?.value || '').toLowerCase()).join(' ');
+        const rawGenres = genreIds
+          .map(id => (entities[id]?.labels?.fr?.value || entities[id]?.labels?.en?.value || '').toLowerCase())
+          .join(' ');
         const matched = GENRE_MAP.find(g => g.keys.some(k => rawGenres.includes(k)));
         if (matched) document.getElementById('genre').value = matched.value;
       }
     }
+
+	
+	
 
     autoFillStatus.textContent = `✅ Infos remplies (« ${cleanTitle} »).`;
   } catch {
