@@ -353,3 +353,28 @@ dialog.modal::backdrop { background: rgba(0, 0, 0, 0.65); }
 }
 .wiki-link-btn[hidden] { display: none; }
 .wiki-link-btn:hover { border-color: var(--accent); }
+
+/* Liste de choix Wikipédia (homonymes) */
+.wiki-suggestions {
+  margin-top: 0.45rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.wiki-suggestions[hidden] { display: none; }
+.wiki-choice-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  text-align: left;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.84rem;
+}
+.wiki-choice-btn:hover { border-color: var(--accent); }
+.wiki-choice-btn strong { display: block; font-size: 0.88rem; }
+.wiki-choice-btn small { color: var(--muted); font-size: 0.76rem; display: block; }

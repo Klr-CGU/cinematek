@@ -398,6 +398,10 @@ function editFilm(id) {
 function resetForm() {
   form.reset();
   document.getElementById('filmId').value = '';
+  document.getElementById('wikiUrl').value = '';
+  document.getElementById('wikiLinkBtn').hidden = true;
+  document.getElementById('wikiSuggestions').hidden = true;
+  document.getElementById('autoFillStatus').textContent = '';
   document.querySelector('.extra-details').open = false;
   formTitle.textContent = 'Nouvelle fiche film';
   submitBtn.textContent = 'Enregistrer la fiche';
@@ -673,10 +677,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 // =========================================================
-// PRÉ-REMPLISSAGE AUTOMATIQUE VIA WIKIPÉDIA + WIKIDATA
+// PRÉ-REMPLISSAGE AUTOMATIQUE VIA WIKIPÉDIA (AVEC CHOIX)
 // =========================================================
 const autoFillBtn = document.getElementById('autoFillBtn');
 const autoFillStatus = document.getElementById('autoFillStatus');
+const wikiSuggestions = document.getElementById('wikiSuggestions');
 const wikiLinkBtn = document.getElementById('wikiLinkBtn');
 const wikiUrlInput = document.getElementById('wikiUrl');
 
@@ -707,29 +712,64 @@ autoFillBtn.addEventListener('click', async () => {
   }
 
   autoFillBtn.disabled = true;
+  wikiSuggestions.hidden = true;
   autoFillStatus.textContent = 'Recherche sur Wikipédia...';
 
   const wpApi = 'https://fr.wiki' + 'pedia.org/w/api.php';
-  const wdApi = 'https://www.wiki' + 'data.org/w/api.php';
-
 
   try {
-    const searchUrl = `${wpApi}?action=query&list=search&srsearch=${encodeURIComponent(query + ' film')}&format=json&origin=*`;
+    const searchUrl = `${wpApi}?action=query&list=search&srlimit=5&srsearch=${encodeURIComponent(query + ' film')}&format=json&origin=*`;
     const searchRes = await fetch(searchUrl).then(r => r.json());
-    const hit = searchRes?.query?.search?.[0];
+    const hits = searchRes?.query?.search || [];
 
-    if (!hit) {
+    if (!hits.length) {
       autoFillStatus.textContent = 'Aucun film trouvé sur Wikipédia.';
       return;
     }
 
-    const pageUrl = `${wpApi}?action=query&prop=pageprops|info&inprop=url&titles=${encodeURIComponent(hit.title)}&format=json&origin=*`;
+    if (hits.length === 1) {
+      await applyWikiChoice(hits[0].title);
+      return;
+    }
+
+    autoFillStatus.textContent = 'Plusieurs résultats trouvés, choisis le bon film :';
+    wikiSuggestions.innerHTML = hits.map(h => {
+      const cleanSnippet = h.snippet.replace(/<[^>]+>/g, '');
+      return `
+        <button type="button" class="wiki-choice-btn" data-wiki-title="${escapeHTML(h.title)}">
+          <strong>${escapeHTML(h.title)}</strong>
+          <small>${escapeHTML(cleanSnippet)}...</small>
+        </button>
+      `;
+    }).join('');
+    wikiSuggestions.hidden = false;
+  } catch {
+    autoFillStatus.textContent = 'Impossible de joindre Wikipédia (vérifie ta connexion).';
+  } finally {
+    autoFillBtn.disabled = false;
+  }
+});
+
+wikiSuggestions.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-wiki-title]');
+  if (!btn) return;
+  wikiSuggestions.hidden = true;
+  applyWikiChoice(btn.dataset.wikiTitle);
+});
+
+async function applyWikiChoice(wikiPageTitle) {
+  autoFillStatus.textContent = 'Importation de la fiche technique...';
+  const wpApi = 'https://fr.wiki' + 'pedia.org/w/api.php';
+  const wdApi = 'https://www.wiki' + 'data.org/w/api.php';
+
+  try {
+    const pageUrl = `${wpApi}?action=query&prop=pageprops|info&inprop=url&titles=${encodeURIComponent(wikiPageTitle)}&format=json&origin=*`;
     const pageRes = await fetch(pageUrl).then(r => r.json());
     const page = Object.values(pageRes.query.pages)[0];
     const qid = page?.pageprops?.wikibase_item;
-    const fullWikiUrl = page?.fullurl || ('https://fr.wiki' + 'pedia.org/wiki/' + encodeURIComponent(hit.title.replace(/ /g, '_')));
+    const fullWikiUrl = page?.fullurl || ('https://fr.wiki' + 'pedia.org/wiki/' + encodeURIComponent(wikiPageTitle.replace(/ /g, '_')));
 
-    const cleanTitle = hit.title.replace(/\s*\(film[^)]*\)\s*$/i, '').trim();
+    const cleanTitle = wikiPageTitle.replace(/\s*\(film[^)]*\)\s*$/i, '').trim();
     document.getElementById('title').value = cleanTitle;
     wikiUrlInput.value = fullWikiUrl;
     wikiLinkBtn.href = fullWikiUrl;
@@ -773,8 +813,6 @@ autoFillBtn.addEventListener('click', async () => {
 
     autoFillStatus.textContent = `✅ Infos remplies (« ${cleanTitle} »).`;
   } catch {
-    autoFillStatus.textContent = 'Impossible de joindre Wikipédia (vérifie ta connexion).';
-  } finally {
-    autoFillBtn.disabled = false;
+    autoFillStatus.textContent = 'Erreur lors de la récupération des détails.';
   }
-});
+}

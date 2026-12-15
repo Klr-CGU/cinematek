@@ -77,7 +77,7 @@
       <form id="filmForm">
         <input type="hidden" id="filmId" />
 
-                <div class="form-group">
+        <div class="form-group">
           <label for="title">Titre du film *</label>
           <div class="row-inline">
             <input type="text" id="title" required placeholder="Ex : Past Lives" />
@@ -90,6 +90,8 @@
           </div>
           <input type="hidden" id="wikiUrl" />
           <small id="autoFillStatus" class="muted-text" style="display:block; margin-top:0.25rem;"></small>
+          <div id="wikiSuggestions" class="wiki-suggestions" hidden></div>
+
         </div>
 
         <div class="row-2">
