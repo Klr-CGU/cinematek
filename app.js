@@ -417,6 +417,39 @@ function deleteFilm(id) {
 // =========================================================
 // SAUVEGARDE, PARTAGE NATIF (FILES / DRIVE) & RESTAURATION
 // =========================================================
+// =========================================================
+// POP-UP DE CONFIRMATION EXPLICATIVE
+// =========================================================
+const confirmDialog = document.getElementById('actionConfirmDialog');
+const confirmTitle = document.getElementById('confirmTitle');
+const confirmMessage = document.getElementById('confirmMessage');
+const confirmOkBtn = document.getElementById('confirmOkBtn');
+const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+
+let pendingAction = null;
+
+function askActionConfirmation(title, message, callback) {
+  confirmTitle.textContent = title;
+  confirmMessage.textContent = message;
+  pendingAction = callback;
+  confirmDialog.showModal();
+}
+
+confirmCancelBtn.addEventListener('click', () => {
+  pendingAction = null;
+  confirmDialog.close();
+});
+
+confirmOkBtn.addEventListener('click', () => {
+  confirmDialog.close();
+  if (typeof pendingAction === 'function') {
+    const actionToRun = pendingAction;
+    pendingAction = null;
+    actionToRun();
+  }
+});
+
+
 function buildFullBackupJSON() {
   const payload = {
     version: 2,
@@ -429,25 +462,31 @@ function buildFullBackupJSON() {
 }
 
 // 1. Partage natif Android (Files by Google / Google Drive)
-document.getElementById('shareBackupBtn').addEventListener('click', async () => {
-  const jsonStr = buildFullBackupJSON();
-  const file = new File([jsonStr], 'cinematek-sauvegarde.json', { type: 'application/json' });
+document.getElementById('shareBackupBtn').addEventListener('click', () => {
+  askActionConfirmation(
+    '📤 Envoyer vers Files / Drive',
+    'Cette action ouvre le menu de partage de ton téléphone pour enregistrer une copie complète (fiches, liste À voir et profil) :\n\n• Vers Files : sauvegarde en interne sur la mémoire du téléphone (hors cloud).\n• Vers Google Drive : sauvegarde sur ton cloud externe.\n\nVeux-tu continuer ?',
+    async () => {
+      const jsonStr = buildFullBackupJSON();
+      const file = new File([jsonStr], 'cinematek-sauvegarde.json', { type: 'application/json' });
 
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({
-        title: 'Sauvegarde La CinémaTEK',
-        text: 'Fichier de sauvegarde de mes fiches cinéma',
-        files: [file]
-      });
-      return;
-    } catch (err) {
-      if (err.name === 'AbortError') return; // L'utilisateur a fermé le menu de partage
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'Sauvegarde La CinémaTEK',
+            text: 'Fichier de sauvegarde de mes fiches cinéma',
+            files: [file]
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      downloadBackupFile(jsonStr);
     }
-  }
-  // Secours si le partage de fichiers n'est pas supporté (ex. sur ordinateur)
-  downloadBackupFile(jsonStr);
+  );
 });
+
 
 // 2. Téléchargement classique dans Téléchargements
 function downloadBackupFile(jsonStr) {
@@ -461,12 +500,24 @@ function downloadBackupFile(jsonStr) {
 }
 
 document.getElementById('exportBtn').addEventListener('click', () => {
-  downloadBackupFile(buildFullBackupJSON());
+  askActionConfirmation(
+    '⬇️ Télécharger la sauvegarde (JSON)',
+    'Un fichier technique complet (.json) va être enregistré directement dans le dossier "Téléchargements" de ton appareil.\n\nIl te permettra de tout restaurer en un clic en cas de nettoyage de Chrome ou de changement de téléphone.\n\nContinuer le téléchargement ?',
+    () => downloadBackupFile(buildFullBackupJSON())
+  );
 });
+
 
 // 3. Restauration (compatible ancien format liste seule et nouveau format complet)
 const importFile = document.getElementById('importFile');
-document.getElementById('importTriggerBtn').addEventListener('click', () => importFile.click());
+document.getElementById('importTriggerBtn').addEventListener('click', () => {
+  askActionConfirmation(
+    '⬆️ Restaurer une sauvegarde',
+    '⚠️ Attention : cette action va remplacer les fiches actuellement enregistrées dans l’application par celles contenues dans ton fichier de sauvegarde (.json).\n\nVeux-tu choisir le fichier à restaurer ?',
+    () => importFile.click()
+  );
+});
+
 importFile.addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -721,24 +772,31 @@ function renderTimeline() {
 document.getElementById('exportCsvBtn').addEventListener('click', () => {
   if (!films.length) return alert('Aucune fiche à exporter.');
 
-  const headers = ['Titre', 'Réalisateur', 'Année', 'Genre', 'Note (/5)', 'Date de visionnage', 'Lieu / Plateforme', 'Mots-clés', 'Ressenti', 'Scénario', 'Mise en scène', 'Musique', 'Citation'];
-  const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  askActionConfirmation(
+    '📊 Exporter en tableau (CSV)',
+    'Tes fiches de films vont être converties en fichier tableau (.csv) dans tes Téléchargements.\n\nTu pourras l’ouvrir facilement avec Excel, Google Sheets ou Numbers pour consulter ou imprimer ta liste.\n\nContinuer l’export ?',
+    () => {
+      const headers = ['Titre', 'Réalisateur', 'Année', 'Genre', 'Note (/5)', 'Date de visionnage', 'Lieu / Plateforme', 'Mots-clés', 'Ressenti', 'Scénario', 'Mise en scène', 'Musique', 'Citation'];
+      const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
-  const rows = films.map(f => [
-    f.title, f.director, f.year || '', f.genre, f.rating,
-    f.watchDate || '', f.platform || '', (f.tags || []).join(', '),
-    f.notes || '', f.story || '', f.directing || '', f.music || '', f.quote || ''
-  ].map(escapeCsv).join(';'));
+      const rows = films.map(f => [
+        f.title, f.director, f.year || '', f.genre, f.rating,
+        f.watchDate || '', f.platform || '', (f.tags || []).join(', '),
+        f.notes || '', f.story || '', f.directing || '', f.music || '', f.quote || ''
+      ].map(escapeCsv).join(';'));
 
-  const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `cinematek-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cinematek-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  );
 });
+
 
 renderWatchlist();
 

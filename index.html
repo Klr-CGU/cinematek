@@ -333,7 +333,7 @@
         </div>
       </div>
 
-           <!-- 2. EXPORTER LES INFOS -->
+                 <!-- 2. EXPORTER LES INFOS -->
       <div class="modal-pane" data-pane="export" hidden>
         <div class="stat-box" style="margin-bottom:0.85rem;">
           <span class="stat-label">Protection mémoire du téléphone</span>
@@ -341,22 +341,18 @@
         </div>
 
         <p class="muted-text">
-          <strong>Pourquoi faire une copie ?</strong> Si tu vides les cookies ou données de Chrome, les fiches enregistrées dans le navigateur sont effacées.
+          Choisis une action ci-dessous (un récapitulatif s'affichera avant confirmation) :
         </p>
 
-        <div class="modal-actions" style="margin-bottom:0.9rem;">
+        <div class="modal-actions" style="flex-direction: column;">
           <button type="button" id="shareBackupBtn">📤 Envoyer vers Files / Google Drive</button>
           <button type="button" class="secondary" id="exportBtn">⬇️ Télécharger (JSON)</button>
           <button type="button" class="secondary" id="exportCsvBtn">📊 Tableau Excel / Numbers (CSV)</button>
           <button type="button" class="secondary" id="importTriggerBtn">⬆️ Restaurer une sauvegarde</button>
           <input type="file" id="importFile" accept=".json" hidden />
         </div>
-
-        <ul class="about-list">
-          <li><strong>📁 Enregistrer dans Files (interne) :</strong> garde ton fichier directement dans la mémoire de ton téléphone, sans passer par internet ni aucun cloud, tout en étant à l'abri d'un nettoyage des cookies.</li>
-          <li><strong>☁️ Enregistrer sur Google Drive (externe) :</strong> place une copie sur ton espace cloud personnel pour la retrouver même si tu changes de téléphone.</li>
-        </ul>
       </div>
+
 
 
       <!-- 3. À PROPOS -->
@@ -384,6 +380,21 @@
       </div>
     </div>
   </dialog>
+  
+    <!-- Pop-up de confirmation explicative -->
+  <dialog id="actionConfirmDialog" class="modal" style="max-width: 380px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="confirmTitle" style="margin:0; font-size:1.05rem;">Confirmer l'action</h3>
+      </div>
+      <p id="confirmMessage" class="muted-text" style="line-height:1.5; margin-bottom:1.2rem; white-space:pre-line;"></p>
+      <div class="modal-actions" style="justify-content: flex-end;">
+        <button type="button" class="secondary" id="confirmCancelBtn">Non, annuler</button>
+        <button type="button" id="confirmOkBtn">Oui, continuer</button>
+      </div>
+    </div>
+  </dialog>
+
 
 
   <script src="app.js"></script>
