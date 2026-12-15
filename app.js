@@ -453,7 +453,7 @@ function resetForm() {
   document.getElementById('wikiSuggestions').hidden = true;
   document.getElementById('autoFillStatus').textContent = '';
   document.querySelector('.extra-details').open = false;
-  formTitle.textContent = 'Nouvelle fiche film';
+  formTitle.textContent = MEDIA_LABELS[currentMediaType].newTitle;
   submitBtn.textContent = 'Enregistrer la fiche';
   cancelEditBtn.hidden = true;
 }
