@@ -69,6 +69,13 @@ function applyPreferences() {
   htmlEl.setAttribute('data-mode', prefs.mode);
   htmlEl.classList.toggle('high-contrast', prefs.highContrast);
 
+ const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    const accent = getComputedStyle(htmlEl).getPropertyValue('--accent').trim();
+    const bg = getComputedStyle(htmlEl).getPropertyValue('--bg').trim();
+    metaTheme.setAttribute('content', prefs.mode === 'dark' ? (bg || '#16141a') : (accent || '#eba8c3'));
+  }
+  
   swatches.forEach(btn => btn.classList.toggle('active', btn.dataset.color === prefs.color));
   toggleModeBtn.textContent = prefs.mode === 'dark' ? '☀️ Clair' : '🌙 Sombre';
   toggleModeBtn.setAttribute('aria-pressed', String(prefs.mode === 'dark'));

@@ -6,8 +6,7 @@
   "start_url": "/cinematek/index.html",
   "scope": "/cinematek/",
   "display": "standalone",
-  "background_color": "#1b263b",
-  "theme_color": "#1b263b",
+  "background_color": "#ffffff",
   "icons": [
     {
       "src": "/cinematek/icon.png?v=2",
