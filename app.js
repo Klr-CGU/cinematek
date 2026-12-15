@@ -414,16 +414,57 @@ function deleteFilm(id) {
   saveAndRender();
 }
 
-document.getElementById('exportBtn').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(films, null, 2)], { type: 'application/json' });
+// =========================================================
+// SAUVEGARDE, PARTAGE NATIF (FILES / DRIVE) & RESTAURATION
+// =========================================================
+function buildFullBackupJSON() {
+  const payload = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    prefs,
+    films,
+    watchlist
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+// 1. Partage natif Android (Files by Google / Google Drive)
+document.getElementById('shareBackupBtn').addEventListener('click', async () => {
+  const jsonStr = buildFullBackupJSON();
+  const file = new File([jsonStr], 'cinematek-sauvegarde.json', { type: 'application/json' });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        title: 'Sauvegarde La CinémaTEK',
+        text: 'Fichier de sauvegarde de mes fiches cinéma',
+        files: [file]
+      });
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // L'utilisateur a fermé le menu de partage
+    }
+  }
+  // Secours si le partage de fichiers n'est pas supporté (ex. sur ordinateur)
+  downloadBackupFile(jsonStr);
+});
+
+// 2. Téléchargement classique dans Téléchargements
+function downloadBackupFile(jsonStr) {
+  const blob = new Blob([jsonStr], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = `cinematek-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  downloadBackupFile(buildFullBackupJSON());
 });
 
+// 3. Restauration (compatible ancien format liste seule et nouveau format complet)
 const importFile = document.getElementById('importFile');
 document.getElementById('importTriggerBtn').addEventListener('click', () => importFile.click());
 importFile.addEventListener('change', (e) => {
@@ -436,7 +477,21 @@ importFile.addEventListener('change', (e) => {
       if (Array.isArray(imported)) {
         films = imported;
         saveAndRender();
-        alert('Importation réussie !');
+        alert('Fiches restaurées avec succès !');
+      } else if (imported && Array.isArray(imported.films)) {
+        films = imported.films;
+        if (Array.isArray(imported.watchlist)) {
+          watchlist = imported.watchlist;
+          saveWatchlist();
+        }
+        if (imported.prefs) {
+          prefs = { ...prefs, ...imported.prefs };
+          applyPreferences();
+        }
+        saveAndRender();
+        alert('Sauvegarde complète restaurée (fiches, liste À voir et profil) !');
+      } else {
+        alert('Format de sauvegarde non reconnu.');
       }
     } catch {
       alert('Fichier JSON invalide.');
@@ -445,6 +500,24 @@ importFile.addEventListener('change', (e) => {
   reader.readAsText(file);
   e.target.value = '';
 });
+
+// 4. Verrouillage automatique du stockage local (Storage Persist)
+async function initPersistentStorage() {
+  const statusEl = document.getElementById('persistStatus');
+  if (!navigator.storage || !navigator.storage.persist) {
+    if (statusEl) statusEl.textContent = 'Standard (navigateur)';
+    return;
+  }
+  const alreadyPersisted = await navigator.storage.persisted();
+  const granted = alreadyPersisted || await navigator.storage.persist();
+  if (statusEl) {
+    statusEl.textContent = granted
+      ? '🔒 Verrouillée (protégée contre le nettoyage auto)'
+      : '🔓 Standard (pense à exporter régulièrement)';
+  }
+}
+initPersistentStorage();
+
 
 function formatDate(iso) {
   const [y, m, d] = iso.split('-');

@@ -333,18 +333,31 @@
         </div>
       </div>
 
-      <!-- 2. EXPORTER LES INFOS -->
+           <!-- 2. EXPORTER LES INFOS -->
       <div class="modal-pane" data-pane="export" hidden>
+        <div class="stat-box" style="margin-bottom:0.85rem;">
+          <span class="stat-label">Protection mémoire du téléphone</span>
+          <span class="stat-value" id="persistStatus" style="font-size:0.88rem;">Vérification...</span>
+        </div>
+
         <p class="muted-text">
-          Tes fiches et ton profil sont sauvegardés localement dans ton navigateur. Exporte un fichier JSON pour conserver une copie de sécurité ou transférer ta CinémaTEK sur un autre appareil.
+          <strong>Pourquoi faire une copie ?</strong> Si tu vides les cookies ou données de Chrome, les fiches enregistrées dans le navigateur sont effacées.
         </p>
-        <div class="modal-actions">
-          <button type="button" id="exportBtn">⬇️ Sauvegarde complète (JSON)</button>
+
+        <div class="modal-actions" style="margin-bottom:0.9rem;">
+          <button type="button" id="shareBackupBtn">📤 Envoyer vers Files / Google Drive</button>
+          <button type="button" class="secondary" id="exportBtn">⬇️ Télécharger (JSON)</button>
           <button type="button" class="secondary" id="exportCsvBtn">📊 Tableau Excel / Numbers (CSV)</button>
-          <button type="button" class="secondary" id="importTriggerBtn">⬆️ Restaurer (JSON)</button>
+          <button type="button" class="secondary" id="importTriggerBtn">⬆️ Restaurer une sauvegarde</button>
           <input type="file" id="importFile" accept=".json" hidden />
         </div>
+
+        <ul class="about-list">
+          <li><strong>📁 Enregistrer dans Files (interne) :</strong> garde ton fichier directement dans la mémoire de ton téléphone, sans passer par internet ni aucun cloud, tout en étant à l'abri d'un nettoyage des cookies.</li>
+          <li><strong>☁️ Enregistrer sur Google Drive (externe) :</strong> place une copie sur ton espace cloud personnel pour la retrouver même si tu changes de téléphone.</li>
+        </ul>
       </div>
+
 
       <!-- 3. À PROPOS -->
       <div class="modal-pane" data-pane="about" hidden>
