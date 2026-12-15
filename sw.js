@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cinematek-cache-v5';
+const CACHE_NAME = 'cinematek-network-first-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -23,8 +23,19 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Stratégie "Réseau en priorité" : toujours à jour en ligne, hors-ligne en secours
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
