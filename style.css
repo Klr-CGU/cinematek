@@ -453,3 +453,59 @@ h1, h2, .card h3, .card-quote {
   font-family: 'Playfair Display', Georgia, serif;
   letter-spacing: -0.01em;
 }
+
+
+/* =========================================================
+   BADGES DE NOTES DYNAMIQUES (STYLE FESTIVAL / RÉCOMPENSE)
+   ========================================================= */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+/* 4.5 à 5/5 : Or Festival */
+.rating-gold {
+  background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+  color: #3d2400;
+  border: 1px solid #e0a82e;
+  box-shadow: 0 2px 6px rgba(212, 163, 56, 0.35);
+}
+
+/* 3.5 à 4/5 : Or Doux / Ambre */
+.rating-amber {
+  background: color-mix(in srgb, #f5b942 22%, var(--surface));
+  color: #9a6700;
+  border: 1px solid rgba(212, 163, 56, 0.5);
+}
+html[data-mode="dark"] .rating-amber {
+  color: #ffd166;
+}
+
+/* 2.5 à 3/5 : Argent / Neutre chic */
+.rating-silver {
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* 0 à 2/5 : Discret */
+.rating-low {
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+}
+
+/* Respect du mode Lisibilité + */
+html.high-contrast .rating {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}

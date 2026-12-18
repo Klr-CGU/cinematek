@@ -378,7 +378,9 @@ function renderFilms() {
       <article class="card" data-card-id="${f.id}">
         <div class="card-header">
           <h3>${escapeHTML(f.title)}</h3>
-          <span class="rating">★ ${f.rating}/5</span>
+          <span class="rating ${f.rating >= 4.5 ? 'rating-gold' : f.rating >= 3.5 ? 'rating-amber' : f.rating >= 2.5 ? 'rating-silver' : 'rating-low'}">
+            ${f.rating >= 4.5 ? '🏆 ' : ''}★ ${f.rating}/5
+          </span>
         </div>
         <div class="meta">${f.director ? escapeHTML(f.director) : 'Réalisateur inconnu'}${f.year ? ` • ${f.year}` : ''}</div>
         <div>
