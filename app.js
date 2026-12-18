@@ -1046,29 +1046,55 @@ async function applyWikiChoice(wikiPageTitle) {
   }
 }
 
+
 // =========================================================
-// MOTIF DE FOND : FAUTEUILS DE CINÉMA EN 3/4
+// MOTIF DE FOND : VRAIS FAUTEUILS DE CINÉMA EN PERSPECTIVE 3/4
 // =========================================================
 (() => {
   const ns = 'http://www.' + 'w3.org/' + '2000/svg';
+
+  function dessinerFauteuil(x, y, scale) {
+    return `
+      <g transform="translate(${x}, ${y}) scale(${scale})">
+        <!-- Dossier matelassé -->
+        <path d="M18 10 C18 2, 74 2, 74 10 L78 88 L14 88 Z" fill="black"/>
+        <path d="M26 14 C26 8, 66 8, 66 14 L68 80 L24 80 Z" fill="none" stroke="white" stroke-width="2.5" opacity="0.65"/>
+        <line x1="46" y1="10" x2="46" y2="80" stroke="white" stroke-width="2" opacity="0.5"/>
+        <!-- Assise relevée en 3/4 -->
+        <path d="M12 88 L76 82 L88 102 L22 110 Z" fill="black"/>
+        <path d="M14 88 L76 82" stroke="white" stroke-width="2.5" opacity="0.7"/>
+        <!-- Accoudoir gauche (avant) -->
+        <rect x="4" y="54" width="14" height="46" rx="6" fill="black" stroke="white" stroke-width="2"/>
+        <!-- Accoudoir droit (arrière) -->
+        <rect x="74" y="48" width="13" height="44" rx="6" fill="black" stroke="white" stroke-width="2"/>
+        <!-- Pied central -->
+        <path d="M36 108 L56 106 L60 132 L32 135 Z" fill="black"/>
+      </g>
+    `;
+  }
+
   const shapes = `
-    <g fill="black">
-      <path d="M40 430 L120 395 L120 475 L40 500 Z"/><rect x="55" y="320" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M135 390 L215 355 L215 435 L135 465 Z"/><rect x="150" y="280" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M230 350 L310 315 L310 395 L230 425 Z"/><rect x="245" y="240" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M325 310 L405 275 L405 355 L325 385 Z"/><rect x="340" y="200" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M420 270 L500 235 L500 315 L420 345 Z"/><rect x="435" y="160" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M180 465 L260 430 L260 500 L180 500 Z"/><rect x="195" y="355" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M275 425 L355 390 L355 470 L275 500 Z"/><rect x="290" y="315" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M370 385 L450 350 L450 430 L370 460 Z"/><rect x="385" y="275" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M465 345 L545 310 L545 390 L465 420 Z"/><rect x="480" y="235" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M560 305 L640 270 L640 350 L560 380 Z"/><rect x="575" y="195" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M420 460 L500 425 L500 500 L420 500 Z"/><rect x="435" y="350" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M515 420 L595 385 L595 465 L515 495 Z"/><rect x="530" y="310" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M610 380 L690 345 L690 425 L610 455 Z"/><rect x="625" y="270" width="58" height="82" rx="14" transform="skewY(-18)"/>
-      <path d="M705 340 L785 305 L785 385 L705 415 Z"/><rect x="720" y="230" width="58" height="82" rx="14" transform="skewY(-18)"/>
-    </g>
+    <!-- Rangée du fond (plus haute et plus petite pour la perspective) -->
+    ${dessinerFauteuil(310, 175, 0.78)}
+    ${dessinerFauteuil(382, 160, 0.78)}
+    ${dessinerFauteuil(454, 145, 0.78)}
+    ${dessinerFauteuil(526, 130, 0.78)}
+    ${dessinerFauteuil(598, 115, 0.78)}
+
+    <!-- Rangée du milieu -->
+    ${dessinerFauteuil(230, 265, 0.92)}
+    ${dessinerFauteuil(315, 247, 0.92)}
+    ${dessinerFauteuil(400, 229, 0.92)}
+    ${dessinerFauteuil(485, 211, 0.92)}
+    ${dessinerFauteuil(570, 193, 0.92)}
+
+    <!-- Rangée du premier plan (plus grande en bas à droite) -->
+    ${dessinerFauteuil(340, 345, 1.08)}
+    ${dessinerFauteuil(440, 324, 1.08)}
+    ${dessinerFauteuil(540, 303, 1.08)}
+    ${dessinerFauteuil(640, 282, 1.08)}
   `;
-  const svg = `<svg xmlns="${ns}" viewBox="0 0 800 500">${shapes}</svg>`;
+
+  const svg = `<svg xmlns="${ns}" viewBox="0 0 760 490">${shapes}</svg>`;
   document.documentElement.style.setProperty('--cinema-bg', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
 })();

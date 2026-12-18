@@ -419,12 +419,12 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background-color: var(--accent);
-  opacity: 0.14;
+  opacity: 0.16;
   transition: background-color 0.35s ease, opacity 0.35s ease;
   -webkit-mask-image: var(--cinema-bg);
   mask-image: var(--cinema-bg);
-  -webkit-mask-size: cover;
-  mask-size: cover;
+  -webkit-mask-size: contain;
+  mask-size: contain;
   -webkit-mask-position: bottom right;
   mask-position: bottom right;
   -webkit-mask-repeat: no-repeat;
