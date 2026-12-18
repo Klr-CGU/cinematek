@@ -1049,57 +1049,6 @@ async function applyWikiChoice(wikiPageTitle) {
 }
 
 
-// =========================================================
-// MOTIF DE FOND : VRAIS FAUTEUILS DE CINÉMA EN PERSPECTIVE 3/4
-// =========================================================
-(() => {
-  const ns = 'http://www.' + 'w3.org/' + '2000/svg';
-
-  function dessinerFauteuil(x, y, scale) {
-    return `
-      <g transform="translate(${x}, ${y}) scale(${scale})">
-        <!-- Dossier matelassé -->
-        <path d="M18 10 C18 2, 74 2, 74 10 L78 88 L14 88 Z" fill="black"/>
-        <path d="M26 14 C26 8, 66 8, 66 14 L68 80 L24 80 Z" fill="none" stroke="white" stroke-width="2.5" opacity="0.65"/>
-        <line x1="46" y1="10" x2="46" y2="80" stroke="white" stroke-width="2" opacity="0.5"/>
-        <!-- Assise relevée en 3/4 -->
-        <path d="M12 88 L76 82 L88 102 L22 110 Z" fill="black"/>
-        <path d="M14 88 L76 82" stroke="white" stroke-width="2.5" opacity="0.7"/>
-        <!-- Accoudoir gauche (avant) -->
-        <rect x="4" y="54" width="14" height="46" rx="6" fill="black" stroke="white" stroke-width="2"/>
-        <!-- Accoudoir droit (arrière) -->
-        <rect x="74" y="48" width="13" height="44" rx="6" fill="black" stroke="white" stroke-width="2"/>
-        <!-- Pied central -->
-        <path d="M36 108 L56 106 L60 132 L32 135 Z" fill="black"/>
-      </g>
-    `;
-  }
-
-  const shapes = `
-    <!-- Rangée du fond (plus haute et plus petite pour la perspective) -->
-    ${dessinerFauteuil(310, 175, 0.78)}
-    ${dessinerFauteuil(382, 160, 0.78)}
-    ${dessinerFauteuil(454, 145, 0.78)}
-    ${dessinerFauteuil(526, 130, 0.78)}
-    ${dessinerFauteuil(598, 115, 0.78)}
-
-    <!-- Rangée du milieu -->
-    ${dessinerFauteuil(230, 265, 0.92)}
-    ${dessinerFauteuil(315, 247, 0.92)}
-    ${dessinerFauteuil(400, 229, 0.92)}
-    ${dessinerFauteuil(485, 211, 0.92)}
-    ${dessinerFauteuil(570, 193, 0.92)}
-
-    <!-- Rangée du premier plan (plus grande en bas à droite) -->
-    ${dessinerFauteuil(340, 345, 1.08)}
-    ${dessinerFauteuil(440, 324, 1.08)}
-    ${dessinerFauteuil(540, 303, 1.08)}
-    ${dessinerFauteuil(640, 282, 1.08)}
-  `;
-
-  const svg = `<svg xmlns="${ns}" viewBox="0 0 760 490">${shapes}</svg>`;
-  document.documentElement.style.setProperty('--cinema-bg', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
-})();
 
 
 // =========================================================

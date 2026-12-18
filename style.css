@@ -408,9 +408,8 @@ dialog.modal::backdrop { background: rgba(0, 0, 0, 0.65); }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-
 /* =========================================================
-   FOND SIGNATURE : FAUTEUILS DE CINÉMA EN 3/4 (DYNAMIQUE)
+   FOND D'ÉCRAN : IMAGE ILLUSTRÉE TEINTÉE SELON LE THÈME
    ========================================================= */
 body::before {
   content: "";
@@ -418,18 +417,25 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-color: var(--accent);
+  background-image: linear-gradient(var(--accent), var(--accent)), url("./fauteuils.png");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-blend-mode: color;
+  filter: grayscale(35%) contrast(1.05);
   opacity: 0.16;
-  transition: background-color 0.35s ease, opacity 0.35s ease;
-  -webkit-mask-image: var(--cinema-bg);
-  mask-image: var(--cinema-bg);
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-position: bottom right;
-  mask-position: bottom right;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+  transition: opacity 0.35s ease;
 }
+
+html[data-mode="dark"] body::before {
+  opacity: 0.14;
+  filter: grayscale(40%) brightness(0.85);
+}
+
+html.high-contrast body::before {
+  display: none;
+}
+
 
 header, nav, main, footer {
   position: relative;
