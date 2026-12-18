@@ -1137,10 +1137,10 @@ if (btnRoulette && rouletteResult) {
 
 const btnFilterTop10 = document.getElementById('btnFilterTop10');
 if (btnFilterTop10) {
-  btnFilterTop10.addEventListener('click', () => {
+    btnFilterTop10.addEventListener('click', () => {
     filterTop10Only = !filterTop10Only;
     btnFilterTop10.classList.toggle('active', filterTop10Only);
-    btnFilterTop10.innerText = filterTop10Only ? "🏆 Top 10 actif (Voir tout)" : "🏆 Afficher mon Top 10 (Meilleures notes)";
+    btnFilterTop10.innerText = filterTop10Only ? "🏆 Top 10 (actif)" : "🏆 Top 10";
     renderFilms();
   });
 }

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css?v=17" />
+  <link rel="stylesheet" href="style.css?v=21" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
@@ -291,10 +291,11 @@
             </select>
           </div
 		  
-		  <button type="button" class="secondary small-btn" id="btnFilterTop10" style="width:100%; margin-bottom:8px;">🏆 Afficher mon Top 10 (Meilleures notes)</button>
-		  <button type="button" class="secondary small-btn reset-filters-btn" id="resetFiltersBtn" hidden>
-            ✕ Réinitialiser les filtres
-          </button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+           <button type="button" class="secondary small-btn" id="btnFilterTop10" style="flex:1;">🏆 Top 10</button>
+           <button type="button" class="secondary small-btn reset-filters-btn" id="resetFiltersBtn" hidden style="flex:1; margin-top:0;">✕ Réinitialiser</button>
+          </div>
+
 
         </div>
 
@@ -436,7 +437,7 @@
   <button type="button" id="scrollTopBtn" aria-label="Remonter en haut de la page" title="Remonter en haut">⬆️</button>
 
 
- <script src="app.js?v=20"></script>
+ <script src="app.js?v=21"></script>
 
 </body>
 </html>

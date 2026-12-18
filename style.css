@@ -654,3 +654,13 @@ html[data-mode="dark"] [role="menu"] {
   border-radius: 999px;
   transition: width 0.3s ease;
 }
+
+/* Sécurité largeur des boutons sur smartphone */
+.filters button,
+#btnFilterTop10,
+#btnRoulette {
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-word;
+  box-sizing: border-box;
+}
