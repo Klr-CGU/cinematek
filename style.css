@@ -514,16 +514,30 @@ html.high-contrast .rating {
 }
 
 
+
 /* =========================================================
    MENU PROFIL OPAQUE & BOUTON REMONTER EN HAUT
    ========================================================= */
-.profile-dropdown,
-[role="menu"],
-#profileMenu {
+header {
+  position: relative;
+  z-index: 1100 !important;
+}
+
+main, nav, footer {
+  position: relative;
+  z-index: 1;
+}
+
+header [id*="profile" i],
+header [class*="profile" i],
+header [class*="dropdown" i],
+header [class*="menu" i] {
   background: var(--surface) !important;
+  background-color: var(--surface) !important;
+  opacity: 1 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28) !important;
   border: 1px solid var(--border) !important;
   z-index: 1200 !important;
 }
@@ -562,3 +576,4 @@ html.high-contrast #scrollTopBtn {
   color: #ffff00 !important;
   border: 2px solid #ffff00 !important;
 }
+
