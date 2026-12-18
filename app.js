@@ -30,6 +30,9 @@ function setMediaType(type) {
   const watchTitleInp = document.getElementById('watchTitle');
   if (watchTitleInp) watchTitleInp.placeholder = info.watchPlaceholder;
 
+  const seriesFields = document.getElementById('seriesFields');
+  if (seriesFields) seriesFields.style.display = (type === 'serie' || type === 'anime') ? 'grid' : 'none';
+
   resetForm();
   renderFilms();
   renderWatchlist();
@@ -278,6 +281,9 @@ form.addEventListener('submit', (e) => {
     year: document.getElementById('year').value ? parseInt(document.getElementById('year').value, 10) : null,
     genre: document.getElementById('genre').value,
     rating: parseFloat(document.getElementById('rating').value),
+	seasonNum: parseInt(document.getElementById('seasonNum')?.value, 10) || 1,
+    epCurrent: parseInt(document.getElementById('epCurrent')?.value, 10) || 0,
+    epTotal: parseInt(document.getElementById('epTotal')?.value, 10) || 0,
     watchDate: document.getElementById('watchDate').value,
     platform: document.getElementById('platform').value.trim(),
     tags: document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean),
@@ -345,7 +351,7 @@ function renderFilms() {
 
   const catFilms = films.filter(f => getMediaType(f) === currentMediaType);
 
-  const filtered = catFilms.filter(f => {
+  let filtered = catFilms.filter(f => {
     const matchGenre = !genre || f.genre === genre;
     const matchDecade = matchDecadeFilter(f.year, decade);
     const matchRating = f.rating >= minRating;
@@ -360,6 +366,10 @@ function renderFilms() {
     if (sort === 'title') return a.title.localeCompare(b.title);
     return b.createdAt - a.createdAt;
   });
+
+  if (filterTop10Only) {
+    filtered = [...filtered].filter(f => f.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 10);
+  }
 
   const hasActiveFilters = Boolean(search || genre || decade || minRating > 0 || sort !== 'recent');
   resetFiltersBtn.hidden = !hasActiveFilters;
@@ -389,6 +399,17 @@ function renderFilms() {
           ${f.tags.map(t => `<span class="badge">#${escapeHTML(t)}</span>`).join('')}
         </div>
         ${f.notes ? `<p class="review">${escapeHTML(f.notes)}</p>` : ''}
+		        ${(f.epTotal > 0) ? (() => {
+          const pct = Math.min(100, Math.round(((f.epCurrent || 0) / f.epTotal) * 100));
+          return `<div class="series-progress-box">
+            <div class="series-progress-head">
+              <span>📺 S${String(f.seasonNum || 1).padStart(2, '0')} • Ép. ${f.epCurrent || 0}/${f.epTotal} (${pct}%)</span>
+              <button type="button" class="secondary small-btn" onclick="incrementerEpisode('${f.id}')">+1 ép.</button>
+            </div>
+            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+        })() : ''}
+
         ${hasAnalysis ? `
           <div class="card-analysis">
             ${f.story ? `<div><strong>Scénario :</strong> ${escapeHTML(f.story)}</div>` : ''}
@@ -1062,5 +1083,63 @@ if (scrollTopBtn) {
 
   scrollTopBtn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+
+// =========================================================
+// ROULETTE WATCHLIST, TOP 10 & PROGRESSION SÉRIES/ANIMÉS
+// =========================================================
+let filterTop10Only = false;
+
+window.incrementerEpisode = function(id) {
+  const f = films.find(item => item.id === id);
+  if (!f) return;
+  f.epCurrent = (Number(f.epCurrent) || 0) + 1;
+  if (f.epTotal && f.epCurrent >= Number(f.epTotal)) {
+    f.epCurrent = Number(f.epTotal);
+  }
+  saveAndRender();
+};
+
+const btnRoulette = document.getElementById('btnRoulette');
+const rouletteResult = document.getElementById('rouletteResult');
+
+if (btnRoulette && rouletteResult) {
+  btnRoulette.addEventListener('click', () => {
+    const listeEnvies = (typeof watchlist !== 'undefined' ? watchlist : []).filter(w => getMediaType(w) === currentMediaType);
+    const pool = listeEnvies.length ? listeEnvies : (typeof watchlist !== 'undefined' ? watchlist : []);
+
+    if (!pool.length) {
+      rouletteResult.style.display = 'block';
+      rouletteResult.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;">
+        <span>🎬 Ta Watchlist est vide ! Ajoute quelques titres ci-dessus pour lancer la roulette.</span>
+        <button type="button" class="secondary small-btn" onclick="document.getElementById('rouletteResult').style.display='none'">✕</button>
+      </div>`;
+      return;
+    }
+
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    rouletteResult.style.display = 'block';
+    rouletteResult.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--accent); text-transform:uppercase;">🎲 Ce soir, on regarde :</div>
+          <h3 style="margin:4px 0;">${escapeHTML(pick.title)}</h3>
+          ${pick.source ? `<div style="font-size:0.84rem; color:var(--muted);">📍 ${escapeHTML(pick.source)}</div>` : ''}
+        </div>
+        <button type="button" class="secondary small-btn" onclick="document.getElementById('rouletteResult').style.display='none'">✕</button>
+      </div>
+    `;
+  });
+}
+
+const btnFilterTop10 = document.getElementById('btnFilterTop10');
+if (btnFilterTop10) {
+  btnFilterTop10.addEventListener('click', () => {
+    filterTop10Only = !filterTop10Only;
+    btnFilterTop10.classList.toggle('active', filterTop10Only);
+    btnFilterTop10.innerText = filterTop10Only ? "🏆 Top 10 actif (Voir tout)" : "🏆 Afficher mon Top 10 (Meilleures notes)";
+    renderFilms();
   });
 }

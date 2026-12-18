@@ -155,6 +155,21 @@
           </div>
         </div>
 
+        <!-- SUIVI SAISON / ÉPISODE (SÉRIES TV & ANIMÉS) -->
+        <div id="seriesFields" class="row-2" style="display:none; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+          <div class="form-group">
+            <label for="seasonNum">Saison</label>
+            <input type="number" id="seasonNum" min="1" value="1" />
+          </div>
+          <div class="form-group">
+            <label for="epCurrent">Ép. vu</label>
+            <input type="number" id="epCurrent" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="epTotal">Total ép.</label>
+            <input type="number" id="epTotal" min="1" placeholder="10" />
+          </div>
+        </div>
 
         
 
@@ -217,6 +232,8 @@
           <button type="button" class="tab-btn active" id="tabListBtn" role="tab" aria-selected="true">📋 Vus (<span id="statsBar">0/0</span>)</button>
           <button type="button" class="tab-btn" id="tabWatchlistBtn" role="tab" aria-selected="false">🍿 À voir (<span id="watchlistCount">0</span>)</button>
           <button type="button" class="tab-btn" id="tabTimelineBtn" role="tab" aria-selected="false">📅 Frise</button>
+          <button type="button" id="btnRoulette" class="btn-secondary" title="Piocher au hasard dans ma Watchlist">🎲 Que regarder ?</button>
+          <button type="button" id="btnFilterTop10" class="btn-secondary" title="Afficher uniquement mon Top 10 / Coups de cœur">🏆 Top 10</button>
         </div>
 
       </div>
@@ -272,8 +289,10 @@
               <option value="yearAsc">Année (ancien → récent)</option>
               <option value="title">Ordre alphabétique</option>
             </select>
-          </div>
-		            <button type="button" class="secondary small-btn reset-filters-btn" id="resetFiltersBtn" hidden>
+          </div
+		  
+		  <button type="button" class="secondary small-btn" id="btnFilterTop10" style="width:100%; margin-bottom:8px;">🏆 Afficher mon Top 10 (Meilleures notes)</button>
+		  <button type="button" class="secondary small-btn reset-filters-btn" id="resetFiltersBtn" hidden>
             ✕ Réinitialiser les filtres
           </button>
 
@@ -281,6 +300,7 @@
 
         <div id="filmsContainer" class="grid"></div>
       </div>
+	  
       <!-- VUE 2 : WATCHLIST (FILMS À VOIR) -->
       <div id="watchlistView" hidden>
         <form id="watchlistForm" class="watchlist-form">
@@ -290,6 +310,8 @@
           </div>
           <button type="submit" class="small-btn">+ Ajouter à ma liste d'envies</button>
         </form>
+		<button type="button" id="btnRoulette" class="secondary" style="width:100%; margin: 10px 0;">🎲 Tirer un titre au sort (Que regarder ?)</button>
+        <div id="rouletteResult" class="card" style="display:none; border: 2px solid var(--accent); margin-bottom: 14px;"></div>
         <div id="watchlistContainer" class="grid"></div>
       </div>
 
@@ -414,7 +436,7 @@
   <button type="button" id="scrollTopBtn" aria-label="Remonter en haut de la page" title="Remonter en haut">⬆️</button>
 
 
- <script src="app.js?v=14"></script>
+ <script src="app.js?v=19"></script>
 
 </body>
 </html>
