@@ -407,3 +407,38 @@ dialog.modal::backdrop { background: rgba(0, 0, 0, 0.65); }
   border-color: var(--accent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
+
+
+/* =========================================================
+   FOND SIGNATURE : FAUTEUILS DE CINÉMA EN 3/4 (DYNAMIQUE)
+   ========================================================= */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-color: var(--accent);
+  opacity: 0.09;
+  transition: background-color 0.35s ease, opacity 0.35s ease;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 800 500'><g fill='black'><path d='M40 430 L120 395 L120 475 L40 500 Z'/><rect x='55' y='320' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M135 390 L215 355 L215 435 L135 465 Z'/><rect x='150' y='280' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M230 350 L310 315 L310 395 L230 425 Z'/><rect x='245' y='240' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M325 310 L405 275 L405 355 L325 385 Z'/><rect x='340' y='200' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M420 270 L500 235 L500 315 L420 345 Z'/><rect x='435' y='160' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M180 465 L260 430 L260 500 L180 500 Z'/><rect x='195' y='355' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M275 425 L355 390 L355 470 L275 500 Z'/><rect x='290' y='315' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M370 385 L450 350 L450 430 L370 460 Z'/><rect x='385' y='275' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M465 345 L545 310 L545 390 L465 420 Z'/><rect x='480' y='235' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M560 305 L640 270 L640 350 L560 380 Z'/><rect x='575' y='195' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M420 460 L500 425 L500 500 L420 500 Z'/><rect x='435' y='350' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M515 420 L595 385 L595 465 L515 495 Z'/><rect x='530' y='310' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M610 380 L690 345 L690 425 L610 455 Z'/><rect x='625' y='270' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M705 340 L785 305 L785 385 L705 415 Z'/><rect x='720' y='230' width='58' height='82' rx='14' transform='skewY(-18)'/></g></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 800 500'><g fill='black'><path d='M40 430 L120 395 L120 475 L40 500 Z'/><rect x='55' y='320' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M135 390 L215 355 L215 435 L135 465 Z'/><rect x='150' y='280' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M230 350 L310 315 L310 395 L230 425 Z'/><rect x='245' y='240' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M325 310 L405 275 L405 355 L325 385 Z'/><rect x='340' y='200' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M420 270 L500 235 L500 315 L420 345 Z'/><rect x='435' y='160' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M180 465 L260 430 L260 500 L180 500 Z'/><rect x='195' y='355' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M275 425 L355 390 L355 470 L275 500 Z'/><rect x='290' y='315' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M370 385 L450 350 L450 430 L370 460 Z'/><rect x='385' y='275' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M465 345 L545 310 L545 390 L465 420 Z'/><rect x='480' y='235' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M560 305 L640 270 L640 350 L560 380 Z'/><rect x='575' y='195' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M420 460 L500 425 L500 500 L420 500 Z'/><rect x='435' y='350' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M515 420 L595 385 L595 465 L515 495 Z'/><rect x='530' y='310' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M610 380 L690 345 L690 425 L610 455 Z'/><rect x='625' y='270' width='58' height='82' rx='14' transform='skewY(-18)'/><path d='M705 340 L785 305 L785 385 L705 415 Z'/><rect x='720' y='230' width='58' height='82' rx='14' transform='skewY(-18)'/></g></svg>");
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: bottom right;
+  mask-position: bottom right;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Effet verre dépoli léger sur les cartes pour laisser deviner les fauteuils */
+.panel, .card {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Respect du mode Lisibilité + (fond uni sans motif gênant) */
+html.high-contrast body::before {
+  display: none;
+}
