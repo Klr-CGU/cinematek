@@ -1,5 +1,5 @@
 {
-  "id": "/cinematek/",
+  "id": "/cinematek/v2/",
   "name": "La CinémaTEK",
   "short_name": "CinémaTEK",
   "description": "Mon journal de bord et fiches de lecture cinéma",
@@ -11,7 +11,7 @@
     {
       "src": "/cinematek/icone-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
 	  "purpose": "any"
     }
   ]
