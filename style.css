@@ -583,3 +583,30 @@ html.high-contrast #scrollTopBtn {
   border: 2px solid #ffff00 !important;
 }
 
+/* =========================================================
+   MENU PROFIL 100 % OPAQUE SUR MOBILE ET PC
+   ========================================================= */
+[id*="profile" i],
+[class*="profile-menu" i],
+[class*="profile-dropdown" i],
+[class*="dropdown-menu" i],
+[role="menu"] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32) !important;
+  border: 1px solid #cbd5e1 !important;
+  z-index: 9999 !important;
+}
+
+html[data-mode="dark"] [id*="profile" i],
+html[data-mode="dark"] [class*="profile-menu" i],
+html[data-mode="dark"] [class*="profile-dropdown" i],
+html[data-mode="dark"] [class*="dropdown-menu" i],
+html[data-mode="dark"] [role="menu"] {
+  background: #1e2229 !important;
+  background-color: #1e2229 !important;
+  border: 1px solid #374151 !important;
+}
