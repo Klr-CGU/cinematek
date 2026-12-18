@@ -419,7 +419,7 @@ body::before {
   z-index: 0;
   background-image: linear-gradient(var(--accent), var(--accent)), url("./fauteuils.png");
   background-size: cover;
-  background-position: center bottom;
+  background-position: 50% 35%;
   background-repeat: no-repeat;
   background-blend-mode: color;
   filter: grayscale(35%) contrast(1.05);
