@@ -446,3 +446,10 @@ header, nav, main, footer {
 html.high-contrast body::before {
   display: none;
 }
+
+
+/* Typographie éditoriale pour les titres */
+h1, h2, .card h3, .card-quote {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: -0.01em;
+}
