@@ -6,6 +6,7 @@ let films = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let currentFilteredFilms = [];
 let isSpeaking = false;
 let currentMediaType = 'film';
+let filterTop10Only = false;
 
 const MEDIA_LABELS = {
   film: { singular: 'film', plural: 'Films', icon: '🎬', newTitle: 'Nouvelle fiche film', directorLabel: 'Réalisateur·rice', wikiHint: 'film', watchPlaceholder: 'Ex : Anatomie d’une chute', csvName: 'Film' },
@@ -1090,7 +1091,7 @@ if (scrollTopBtn) {
 // =========================================================
 // ROULETTE WATCHLIST, TOP 10 & PROGRESSION SÉRIES/ANIMÉS
 // =========================================================
-let filterTop10Only = false;
+
 
 window.incrementerEpisode = function(id) {
   const f = films.find(item => item.id === id);
