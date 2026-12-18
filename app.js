@@ -1100,3 +1100,18 @@ async function applyWikiChoice(wikiPageTitle) {
   const svg = `<svg xmlns="${ns}" viewBox="0 0 760 490">${shapes}</svg>`;
   document.documentElement.style.setProperty('--cinema-bg', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
 })();
+
+
+// =========================================================
+// BOUTON FLOTTANT : REMONTER EN HAUT DE PAGE
+// =========================================================
+const scrollTopBtn = document.getElementById('scrollTopBtn');
+if (scrollTopBtn) {
+  window.addEventListener('scroll', () => {
+    scrollTopBtn.classList.toggle('visible', window.scrollY > 300);
+  }, { passive: true });
+
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
