@@ -7,13 +7,10 @@
   "scope": "/cinematek/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "icons": [
+    "icons": [
     {
-      "src": "/cinematek/icon.png?v=2",
+      "src": "nouvelle-icone.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/png"
     }
   ]
-}
-
