@@ -478,29 +478,32 @@ h1, h2, .card h3, .card-quote {
   box-shadow: 0 2px 6px rgba(212, 163, 56, 0.35);
 }
 
-/* 3.5 à 4/5 : Or Doux / Ambre */
+/* 3.5 à 4/5 : Or Doux / Ambre bien visible */
 .rating-amber {
-  background: color-mix(in srgb, #f5b942 22%, var(--surface));
-  color: #9a6700;
-  border: 1px solid rgba(212, 163, 56, 0.5);
-}
-html[data-mode="dark"] .rating-amber {
-  color: #ffd166;
+  background: linear-gradient(135deg, #ffe29f 0%, #ffa99f 100%);
+  color: #4a2800;
+  border: 1px solid #e69d45;
 }
 
-/* 2.5 à 3/5 : Argent / Neutre chic */
+/* 2.5 à 3/5 : Argent métallisé */
 .rating-silver {
-  background: color-mix(in srgb, var(--text) 8%, var(--surface));
-  color: var(--text);
-  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+  color: #1e293b;
+  border: 1px solid #94a3b8;
 }
 
-/* 0 à 2/5 : Discret */
+/* 0 à 2/5 : Discret ardoise */
 .rating-low {
-  background: transparent;
-  color: var(--muted);
-  border: 1px dashed var(--border);
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
 }
+html[data-mode="dark"] .rating-low {
+  background: #2d333b;
+  color: #adbac7;
+  border: 1px solid #444c56;
+}
+
 
 /* Respect du mode Lisibilité + */
 html.high-contrast .rating {
