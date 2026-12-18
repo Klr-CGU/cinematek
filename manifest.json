@@ -9,9 +9,10 @@
   "background_color": "#ffffff",
     "icons": [
     {
-      "src": "nouvelle-icone.png?v=2",
-      "sizes": "512x512",
+      "src": "/cinematek/nouvelle-icone.png",
+      "sizes": "1024x1024",
       "type": "image/png"
+	  "purpose": "any"
     }
   ]
 }
