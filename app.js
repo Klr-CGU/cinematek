@@ -1050,7 +1050,7 @@ async function applyWikiChoice(wikiPageTitle) {
 // MOTIF DE FOND : FAUTEUILS DE CINÉMA EN 3/4
 // =========================================================
 (() => {
-  const ns = 'http://w3.org' + '2000/svg';
+  const ns = 'http://www.' + 'w3.org/' + '2000/svg';
   const shapes = `
     <g fill="black">
       <path d="M40 430 L120 395 L120 475 L40 500 Z"/><rect x="55" y="320" width="58" height="82" rx="14" transform="skewY(-18)"/>

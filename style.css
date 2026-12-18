@@ -417,9 +417,9 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: -1;
+  z-index: 0;
   background-color: var(--accent);
-  opacity: 0.10;
+  opacity: 0.14;
   transition: background-color 0.35s ease, opacity 0.35s ease;
   -webkit-mask-image: var(--cinema-bg);
   mask-image: var(--cinema-bg);
@@ -430,6 +430,12 @@ body::before {
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
+
+header, nav, main, footer {
+  position: relative;
+  z-index: 1;
+}
+
 
 .panel, .card {
   background: color-mix(in srgb, var(--surface) 86%, transparent);
