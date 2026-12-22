@@ -1,8 +1,16 @@
-
 const STORAGE_KEY = 'cine_fiches_v1';
 const PREFS_KEY = 'cine_fiches_prefs_v1';
 
-let films = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+function readJSONStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+let films = readJSONStorage(STORAGE_KEY, []);
 let currentFilteredFilms = [];
 let isSpeaking = false;
 let currentMediaType = 'film';
@@ -47,12 +55,12 @@ document.querySelectorAll('.media-pill').forEach(btn => {
   btn.addEventListener('click', () => setMediaType(btn.dataset.media));
 });
 
-let prefs = JSON.parse(localStorage.getItem(PREFS_KEY)) || {
+let prefs = readJSONStorage(PREFS_KEY, {
   color: 'rose',
   mode: 'light',
   highContrast: false,
   userName: ''
-};
+});
 
 const htmlEl = document.documentElement;
 const appTitleEl = document.getElementById('appTitle');
@@ -80,8 +88,11 @@ function applyPreferences() {
     metaTheme.setAttribute('content', prefs.mode === 'dark' ? (bg || '#16141a') : (accent || '#eba8c3'));
   }
   
+  const icoLune = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+  const icoSoleil = `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+
   swatches.forEach(btn => btn.classList.toggle('active', btn.dataset.color === prefs.color));
-  toggleModeBtn.textContent = prefs.mode === 'dark' ? '☀️ Clair' : '🌙 Sombre';
+  toggleModeBtn.innerHTML = prefs.mode === 'dark' ? `${icoSoleil} Clair` : `${icoLune} Sombre`;
   toggleModeBtn.setAttribute('aria-pressed', String(prefs.mode === 'dark'));
   toggleVisionBtn.setAttribute('aria-pressed', String(prefs.highContrast));
 
@@ -89,10 +100,21 @@ function applyPreferences() {
   localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
 }
 
+  const toggleSwatchesBtn = document.getElementById('toggleSwatchesBtn');
+  const colorSwatchesDrawer = document.getElementById('colorSwatchesDrawer');
+  if (toggleSwatchesBtn && colorSwatchesDrawer) {
+  toggleSwatchesBtn.addEventListener('click', () => {
+    const willOpen = colorSwatchesDrawer.hidden;
+    colorSwatchesDrawer.hidden = !willOpen;
+    toggleSwatchesBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+}
+
 swatches.forEach(btn => btn.addEventListener('click', () => {
   prefs.color = btn.dataset.color;
   applyPreferences();
 }));
+
 
 toggleModeBtn.addEventListener('click', () => {
   prefs.mode = prefs.mode === 'dark' ? 'light' : 'dark';
@@ -106,20 +128,22 @@ toggleVisionBtn.addEventListener('click', () => {
 
 // Synthèse vocale
 function buildFilmSpeechText(f) {
+  const info = MEDIA_LABELS[getMediaType(f)];
   return [
-    `Film : ${f.title}.`,
-    f.director ? `Réalisé par ${f.director}.` : '',
+    `${info.singular.charAt(0).toUpperCase() + info.singular.slice(1)} : ${f.title}.`,
+    f.director ? `Par ${f.director}.` : '',
     f.year ? `Sorti en ${f.year}.` : '',
     `Genre : ${f.genre}. Note : ${f.rating} sur 5.`,
     f.notes ? `Commentaire : ${f.notes}` : 'Aucun commentaire.'
   ].filter(Boolean).join(' ');
 }
 
+
 function stopSpeech() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   isSpeaking = false;
   ttsAllBtn.setAttribute('aria-pressed', 'false');
-  ttsAllBtn.textContent = '🔊 Lire tout';
+  ttsAllBtn.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Lire tout`;
   document.querySelectorAll('.card.speaking').forEach(c => c.classList.remove('speaking'));
 }
 
@@ -131,7 +155,8 @@ function speakText(text, cardId = null) {
   utterance.lang = 'fr-FR';
   isSpeaking = true;
   ttsAllBtn.setAttribute('aria-pressed', 'true');
-  ttsAllBtn.textContent = '⏹️ Stop';
+  ttsAllBtn.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><rect width="14" height="14" x="5" y="5" rx="2"/></svg> Stop`;
+
 
   if (cardId) document.querySelector(`[data-card-id="${cardId}"]`)?.classList.add('speaking');
   utterance.onend = stopSpeech;
@@ -257,8 +282,15 @@ resetFiltersBtn.addEventListener('click', () => {
   filterDecade.value = '';
   filterMinRating.value = '0';
   sortBy.value = 'recent';
+  filterTop10Only = false;
+  const topBtn = document.getElementById('btnFilterTop10');
+  if (topBtn) {
+    topBtn.classList.remove('active');
+    topBtn.innerText = '🏆 Top 10';
+  }
   renderFilms();
 });
+
 
 // Déplier / Replier le formulaire
 function setFormCollapsed(collapsed) {
@@ -368,11 +400,11 @@ function renderFilms() {
     return b.createdAt - a.createdAt;
   });
 
-  if (filterTop10Only) {
+   if (filterTop10Only) {
     filtered = [...filtered].filter(f => f.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 10);
   }
 
-  const hasActiveFilters = Boolean(search || genre || decade || minRating > 0 || sort !== 'recent');
+  const hasActiveFilters = Boolean(search || genre || decade || minRating > 0 || sort !== 'recent' || filterTop10Only);
   resetFiltersBtn.hidden = !hasActiveFilters;
 
   currentFilteredFilms = filtered;
@@ -445,6 +477,12 @@ function editFilm(id) {
   document.getElementById('year').value = f.year || '';
   document.getElementById('genre').value = f.genre;
   document.getElementById('rating').value = f.rating;
+  const mType = getMediaType(f);
+  const seriesFields = document.getElementById('seriesFields');
+  if (seriesFields) seriesFields.style.display = (mType === 'serie' || mType === 'anime') ? 'grid' : 'none';
+  if (document.getElementById('seasonNum')) document.getElementById('seasonNum').value = f.seasonNum || 1;
+  if (document.getElementById('epCurrent')) document.getElementById('epCurrent').value = f.epCurrent || 0;
+  if (document.getElementById('epTotal')) document.getElementById('epTotal').value = f.epTotal || '';
   document.getElementById('watchDate').value = f.watchDate || '';
   document.getElementById('platform').value = f.platform || '';
   document.getElementById('tags').value = f.tags.join(', ');
@@ -676,7 +714,8 @@ const watchlistView = document.getElementById('watchlistView');
 const watchlistCount = document.getElementById('watchlistCount');
 const watchlistContainer = document.getElementById('watchlistContainer');
 const WATCHLIST_KEY = 'cinematek_watchlist_v1';
-let watchlist = JSON.parse(localStorage.getItem(WATCHLIST_KEY)) || [];
+let watchlist = readJSONStorage(WATCHLIST_KEY, []);
+
 
 function switchMainTab(target) {
   tabListBtn.classList.toggle('active', target === 'list');

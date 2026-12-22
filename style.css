@@ -1,7 +1,17 @@
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('playfair.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+
 :root {
   --font-scale: 1;
   --star: #d99b00;
   --btn-text: #1f1f1f;
+  --surface: var(--card);
 }
 [data-mode="dark"] { --star: #f5c518; --btn-text: #141414; }
 
@@ -154,7 +164,19 @@ header h1 { margin: 0; font-size: 1.28rem; letter-spacing: -0.2px; }
 
 /* Barre d'apparence & 10 puces pastel */
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
-.color-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+
+.color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border);
+}
+.color-swatches[hidden] { display: none; }
+
 .swatch { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.18); padding: 0; cursor: pointer; }
 
 .swatch[data-color="yellow"]   { background: #e6c86e; }
@@ -449,10 +471,6 @@ header, nav, main, footer {
   -webkit-backdrop-filter: blur(8px);
 }
 
-html.high-contrast body::before {
-  display: none;
-}
-
 
 /* Typographie éditoriale pour les titres */
 h1, h2, .card h3, .card-quote {
@@ -522,94 +540,24 @@ html.high-contrast .rating {
 
 
 /* =========================================================
-   MENU PROFIL OPAQUE & BOUTON REMONTER EN HAUT
+   MENU PROFIL 100 % OPAQUE SUR MOBILE ET PC
    ========================================================= */
 header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 1100 !important;
 }
 
-main, nav, footer {
-  position: relative;
-  z-index: 1;
-}
-
-header [id*="profile" i],
-header [class*="profile" i],
-header [class*="dropdown" i],
-header [class*="menu" i] {
-  background: var(--surface) !important;
-  background-color: var(--surface) !important;
+#profileMenu {
+  background: var(--card) !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28) !important;
   border: 1px solid var(--border) !important;
-  z-index: 1200 !important;
-}
-
-#scrollTopBtn {
-  position: fixed;
-  bottom: 20px;
-  right: 18px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #ffffff;
-  border: 2px solid var(--surface);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  font-size: 1.15rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 950;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-}
-
-#scrollTopBtn.visible {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-html.high-contrast #scrollTopBtn {
-  background: #000000 !important;
-  color: #ffff00 !important;
-  border: 2px solid #ffff00 !important;
-}
-
-/* =========================================================
-   MENU PROFIL 100 % OPAQUE SUR MOBILE ET PC
-   ========================================================= */
-[id*="profile" i],
-[class*="profile-menu" i],
-[class*="profile-dropdown" i],
-[class*="dropdown-menu" i],
-[role="menu"] {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  opacity: 1 !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32) !important;
-  border: 1px solid #cbd5e1 !important;
   z-index: 9999 !important;
 }
 
-html[data-mode="dark"] [id*="profile" i],
-html[data-mode="dark"] [class*="profile-menu" i],
-html[data-mode="dark"] [class*="profile-dropdown" i],
-html[data-mode="dark"] [class*="dropdown-menu" i],
-html[data-mode="dark"] [role="menu"] {
-  background: #1e2229 !important;
-  background-color: #1e2229 !important;
-  border: 1px solid #374151 !important;
-}
 
 
 /* =========================================================
@@ -663,4 +611,37 @@ html[data-mode="dark"] [role="menu"] {
   white-space: normal;
   word-break: break-word;
   box-sizing: border-box;
+}
+
+/* =========================================================
+   ICÔNES VECTORIELLES (SVG) & AÉRATION ÉDITORIALE
+   ========================================================= */
+.ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.tool-btn, .profile-btn, .dropdown-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dropdown-item {
+  width: 100%;
+}
+
+main {
+  gap: 1.5rem;
+}
+
+.panel {
+  padding: 1.3rem 1.15rem;
+  border-radius: 14px;
 }

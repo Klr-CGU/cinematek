@@ -6,12 +6,7 @@
   
   <title>La CinémaTEK</title>
   
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
-
-  
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=23" />
   <link rel="manifest" href="manifest.json?v=6" />
   <link rel="icon" type="image/png" href="app-icon.png" />
   <link rel="apple-touch-icon" href="app-icon.png" />
@@ -20,57 +15,61 @@
   <meta name="theme-color" content="#eba8c3" />
 
 </head>
+
 <body>
 
-  <header>
+    <header>
     <div class="header-inner">
       <div class="header-row-top">
         <h1 id="appTitle">🎞️ La CinémaTEK</h1>
-            <div class="profile-dropdown" id="profileDropdown">
+        <div class="profile-dropdown" id="profileDropdown">
           <button type="button" class="secondary profile-btn" id="profileMenuBtn" aria-expanded="false" aria-haspopup="menu">
-            👤 Profil ▾
+            <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg> Menu
           </button>
           <div class="dropdown-menu" id="profileMenu" role="menu" hidden>
-            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="perso">👤 Mon profil perso</button>
-            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="export">💾 Exporter les infos</button>
-            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="about">ℹ️ À propos</button>
-            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="links">🔗 Liens</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="perso"><svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Mon profil perso</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="export"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Exporter les infos</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="about"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> À propos</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-modal-tab="links"><svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Liens</button>
           </div>
         </div>
-
       </div>
 
-      <!-- Barre des 10 puces pastel + boutons d'accessibilité -->
+      <!-- Barre d'outils compacte -->
       <div class="toolbar" role="toolbar" aria-label="Apparence et accessibilité">
-        <div class="color-swatches" role="group" aria-label="Camaïeu de couleurs pastel">
-          <button type="button" class="swatch" data-color="yellow" title="Jaune doux" aria-label="Jaune doux"></button>
-          <button type="button" class="swatch" data-color="orange" title="Orange doux" aria-label="Orange doux"></button>
-          <button type="button" class="swatch" data-color="red" title="Rouge clair pastel" aria-label="Rouge clair pastel"></button>
-          <button type="button" class="swatch active" data-color="rose" title="Rose layette" aria-label="Rose layette"></button>
-          <button type="button" class="swatch" data-color="sky" title="Bleu clair" aria-label="Bleu clair"></button>
-          <button type="button" class="swatch" data-color="indigo" title="Bleu foncé doux" aria-label="Bleu foncé doux"></button>
-          <button type="button" class="swatch" data-color="mint" title="Vert clair" aria-label="Vert clair"></button>
-          <button type="button" class="swatch" data-color="forest" title="Vert foncé forêt" aria-label="Vert foncé forêt"></button>
-          <button type="button" class="swatch" data-color="chestnut" title="Marron glacé doux" aria-label="Marron glacé doux"></button>
-          <button type="button" class="swatch" data-color="mouse" title="Gris souris" aria-label="Gris souris"></button>
-        </div>
-
-        <span class="toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="tool-btn" id="toggleSwatchesBtn" aria-expanded="false">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg> Couleurs
+        </button>
 
         <button type="button" class="tool-btn" id="toggleModeBtn" aria-pressed="false">
-          🌙 Sombre
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Sombre
         </button>
 
         <button type="button" class="tool-btn" id="toggleVisionBtn" aria-pressed="false">
-          👁️ Confort visuel
+          <svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Confort visuel
         </button>
 
         <button type="button" class="tool-btn" id="ttsAllBtn" aria-pressed="false">
-          🔊 Lire tout
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Lire tout
         </button>
+      </div>
+
+      <!-- Tiroir des 10 puces pastel (masqué par défaut) -->
+      <div class="color-swatches" id="colorSwatchesDrawer" role="group" aria-label="Camaïeu de couleurs pastel" hidden>
+        <button type="button" class="swatch" data-color="yellow" title="Jaune doux" aria-label="Jaune doux"></button>
+        <button type="button" class="swatch" data-color="orange" title="Orange doux" aria-label="Orange doux"></button>
+        <button type="button" class="swatch" data-color="red" title="Rouge clair pastel" aria-label="Rouge clair pastel"></button>
+        <button type="button" class="swatch active" data-color="rose" title="Rose layette" aria-label="Rose layette"></button>
+        <button type="button" class="swatch" data-color="sky" title="Bleu clair" aria-label="Bleu clair"></button>
+        <button type="button" class="swatch" data-color="indigo" title="Bleu foncé doux" aria-label="Bleu foncé doux"></button>
+        <button type="button" class="swatch" data-color="mint" title="Vert clair" aria-label="Vert clair"></button>
+        <button type="button" class="swatch" data-color="forest" title="Vert foncé forêt" aria-label="Vert foncé forêt"></button>
+        <button type="button" class="swatch" data-color="chestnut" title="Marron glacé doux" aria-label="Marron glacé doux"></button>
+        <button type="button" class="swatch" data-color="mouse" title="Gris souris" aria-label="Gris souris"></button>
       </div>
     </div>
   </header>
+
 
   <!-- Sélecteur de catégorie principale -->
   <nav class="media-switcher" aria-label="Catégorie d'œuvres">
@@ -234,11 +233,8 @@
           <button type="button" class="tab-btn active" id="tabListBtn" role="tab" aria-selected="true">📋 Vus (<span id="statsBar">0/0</span>)</button>
           <button type="button" class="tab-btn" id="tabWatchlistBtn" role="tab" aria-selected="false">🍿 À voir (<span id="watchlistCount">0</span>)</button>
           <button type="button" class="tab-btn" id="tabTimelineBtn" role="tab" aria-selected="false">📅 Frise</button>
-          <button type="button" id="btnRoulette" class="btn-secondary" title="Piocher au hasard dans ma Watchlist">🎲 Que regarder ?</button>
-          <button type="button" id="btnFilterTop10" class="btn-secondary" title="Afficher uniquement mon Top 10 / Coups de cœur">🏆 Top 10</button>
         </div>
-
-      </div>
+       </div>
 
       <!-- VUE 1 : LISTE & FILTRES AVANCÉS -->
       <div id="listView">
@@ -291,7 +287,7 @@
               <option value="yearAsc">Année (ancien → récent)</option>
               <option value="title">Ordre alphabétique</option>
             </select>
-          </div
+          </div>
 		  
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
            <button type="button" class="secondary small-btn" id="btnFilterTop10" style="flex:1;">🏆 Top 10</button>
@@ -332,8 +328,7 @@
   </main>
 
 
-  <!-- Modale Profil / À propos -->
-   <!-- Modale Profil multi-rubriques -->
+  <!-- Modale Profil / À propos multi rubriques -->
   <dialog id="profileDialog" class="modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -371,7 +366,7 @@
         </div>
       </div>
 
-                 <!-- 2. EXPORTER LES INFOS -->
+      <!-- 2. EXPORTER LES INFOS -->
       <div class="modal-pane" data-pane="export" hidden>
         <div class="stat-box" style="margin-bottom:0.85rem;">
           <span class="stat-label">Protection mémoire du téléphone</span>
@@ -395,17 +390,18 @@
 
       <!-- 3. À PROPOS -->
       <div class="modal-pane" data-pane="about" hidden>
-        <p class="muted-text">
-          <strong>La CinémaTEK</strong> est ton carnet de bord cinéma personnel, pensé pour être léger, rapide, accessible et 100 % privé.
-        </p>
+        <div style="background:var(--surface-alt); border-left:3px solid var(--accent); border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:0.86rem; line-height:1.5; font-style:italic;">
+          « Je m'appelle Claire, j'ai 42 ans, et un jour, j'en ai eu marre des applications payantes ou gratuites contre publicités intrusives. J'ai donc créé cette application qui se veut la plus éthique possible. Je garantis sur mon honneur n'avoir aucun contrat avec une quelconque entreprise, et que les informations rentrées ici n'auront strictement aucun autre but que de t'aider à garder une trace de tes œuvres préférées. »
+        </div>
         <ul class="about-list">
           <li><strong>📵 Aucune pub, aucun compte :</strong> tes données ne quittent jamais ton appareil. Aucune connexion internet n'est nécessaire, l'appli fonctionne aussi en mode avion.</li>
-		  <li><strong>♿ Accessible à tous :</strong> 10 camaïeux pastel pour le fnu, un thème clair/sombre pour tes p'tits n'yeux, un mode confort visuel et la lecture vocale intégrée.</li>
+          <li><strong>🌱 Sobriété & Écologie numérique :</strong> le stockage 100 % local et l'absence de notifications push évitent des allers-retours permanents vers des serveurs énergivores et limitent l'empreinte carbone numérique.</li>
+          <li><strong>♿ Accessible à tous :</strong> 10 camaïeux pastel pour le fnu, un thème clair/sombre pour tes p'tits n'yeux, un mode confort visuel et la lecture vocale intégrée.</li>
           <li><strong>📋 Des fiches sur mesure :</strong> ressenti libre, analyse détaillée, citations et frise chronologique. Tu écris ce-que-tu-veux.</li>
-          <li><strong>💻 Code source ouvert (Open Source) :</strong> le code complet de l'application est librement consultable sur<a id="githubRepoLink" href="https://github.com/Klr-CGU/cinematek" target="_blank" rel="noopener noreferrer" style="color:var(--text); font-weight:700; text-decoration:underline; text-decoration-color:var(--accent);"> mon dépôt GitHub</a>.
-          </li>
+          <li><strong>💻 Code source ouvert (Open Source) :</strong> le code complet de l'application est librement consultable sur <a id="githubRepoLink" href="https://github.com" target="_blank" rel="noopener noreferrer" style="color:var(--text); font-weight:700; text-decoration:underline; text-decoration-color:var(--accent);">mon dépôt GitHub</a> (pour vérifier la transparence ou l'adapter à tes besoins).</li>
         </ul>
       </div>
+
 
       <!-- 4. LIENS -->
       <div class="modal-pane" data-pane="links" hidden>
@@ -416,8 +412,8 @@
           <li><a href="https://letterboxd.com" target="_blank" rel="noopener noreferrer">🟢 Letterboxd</a> — Journal cinéma international</li>
           <li><a href="https://imdb.com" target="_blank" rel="noopener noreferrer">⭐ IMDb</a> — Base de données, casting et fiches techniques</li>
           <li><a href="https://themoviedb.org" target="_blank" rel="noopener noreferrer">🎞️ TMDB</a> — Base collaborative de films et affiches</li>
-		  <li><a href="https://www.youtube.com/@deadwattsofficiel" target="_blank" rel="noopener noreferrer">🤯 Le Fosoysseur de films</a> - analyses détaillées et humoristiques</li>
-       <li><a href="https://www.youtube.com/KarimDebbache/videos" target="_blank" rel="noopener noreferrer">🎮 Chroma & Crossed</a> - la chaîne de Karim Debbache, quand les jeux vidéos rencontrent le cinéma</li></ul>
+		  <li><a href="https://www.youtube.com/@deadwattsofficiel" target="_blank" rel="noopener noreferrer">🤯 Le Fossoyeur de films</a> - analyses détaillées et humoristiques</li>
+       <li><a href="https://www.youtube.com/KarimDebbache/videos" target="_blank" rel="noopener noreferrer">🎮 Chroma & Crossed</a> - la chaîne de Karim Debbache, quand les jeux vidéo rencontrent le cinéma</li></ul>
       </div>
     </div>
   </dialog>
@@ -436,10 +432,12 @@
     </div>
   </dialog>
 
-  <button type="button" id="scrollTopBtn" aria-label="Remonter en haut de la page" title="Remonter en haut">⬆️</button>
+  <button type="button" id="scrollTopBtn" aria-label="Remonter en haut de la page" title="Remonter en haut">
+    <svg class="ico" style="width:20px; height:20px;" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
 
 
- <script src="app.js?v=21"></script>
+ <script src="app.js?v=22"></script>
 
 </body>
 </html>

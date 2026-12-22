@@ -1,10 +1,13 @@
-const CACHE_NAME = 'cinematek-network-first-v1';
+const CACHE_NAME = 'cinematek-network-first-v3';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
-  './manifest.json'
+  './manifest.json',
+  './playfair.ttf',
+  './app-icon.png',
+  './fauteuils.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -36,6 +39,6 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
