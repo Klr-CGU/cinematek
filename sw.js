@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cinematek-network-first-v3';
+const CACHE_NAME = 'cinematek-network-first-v4';
 const ASSETS = [
   './',
   './index.html',

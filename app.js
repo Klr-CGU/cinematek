@@ -1183,3 +1183,28 @@ if (btnFilterTop10) {
     renderFilms();
   });
 }
+
+// =========================================================
+// SPLASH SCREEN & NOTICE DE BIENVENUE (PREMIÈRE VISITE)
+// =========================================================
+const welcomeDialog = document.getElementById('welcomeDialog');
+const closeWelcomeBtn = document.getElementById('closeWelcomeBtn');
+const WELCOME_KEY = 'cinematek_welcome_seen_v1';
+
+if (closeWelcomeBtn && welcomeDialog) {
+  closeWelcomeBtn.addEventListener('click', () => {
+    localStorage.setItem(WELCOME_KEY, 'true');
+    welcomeDialog.close();
+  });
+}
+
+setTimeout(() => {
+  const splash = document.getElementById('splash-screen');
+  if (splash) {
+    splash.classList.add('cache');
+    setTimeout(() => splash.remove(), 650);
+  }
+  if (welcomeDialog && !localStorage.getItem(WELCOME_KEY)) {
+    welcomeDialog.showModal();
+  }
+}, 1500);

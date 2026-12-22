@@ -6,7 +6,7 @@
   
   <title>La CinémaTEK</title>
   
-  <link rel="stylesheet" href="style.css?v=23" />
+  <link rel="stylesheet" href="style.css?v=24" />
   <link rel="manifest" href="manifest.json?v=6" />
   <link rel="icon" type="image/png" href="app-icon.png" />
   <link rel="apple-touch-icon" href="app-icon.png" />
@@ -17,6 +17,29 @@
 </head>
 
 <body>
+
+  <!-- ÉCRAN DE DÉMARRAGE (SPLASH SCREEN) -->
+  <div id="splash-screen">
+    <div class="splash-filtre"></div>
+    <div class="splash-contenu">
+      <img src="app-icon.png" alt="Logo La CinémaTEK" class="splash-logo">
+      <div class="splash-titre">La CinémaTEK</div>
+    </div>
+  </div>
+
+  <!-- NOTICE D'INTRODUCTION (PREMIÈRE VISITE UNIQUEMENT) -->
+  <dialog id="welcomeDialog" class="modal" style="max-width: 400px;">
+    <div class="modal-content" style="text-align: center; padding: 1.5rem 1.2rem;">
+      <img src="app-icon.png" alt="La CinémaTEK" style="width: 68px; height: 68px; border-radius: 18px; margin-bottom: 0.75rem; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
+      <h2 style="margin: 0 0 0.6rem 0; font-size: 1.25rem;">Bienvenue dans La CinémaTEK</h2>
+      <p class="muted-text" style="line-height: 1.5; margin-bottom: 1.2rem;">
+        Ton carnet de bord cinéma, séries TV et animés : gratuit, sans publicité et 100 % privé.<br><br>
+        🔒 <b>Tes fiches et ta liste d'envies ne quittent jamais ton appareil.</b>
+      </p>
+      <button type="button" id="closeWelcomeBtn" style="width: 100%; padding: 0.75rem;">🎬 Entrer dans la salle</button>
+    </div>
+  </dialog>
+
 
     <header>
     <div class="header-inner">
@@ -437,7 +460,7 @@
   </button>
 
 
- <script src="app.js?v=22"></script>
+ <script src="app.js?v=23"></script>
 
 </body>
 </html>
